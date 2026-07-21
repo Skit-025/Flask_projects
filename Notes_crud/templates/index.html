@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Notes CRUD App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background-color: #111;
+      color: #eee;
+      margin: 20px;
+    }
+
+    h1, h2 {
+      color: #0f0;
+    }
+
+    input, textarea {
+      display: block;
+      margin: 10px 0;
+      width: 300px;
+      padding: 8px;
+      background: #222;
+      color: #eee;
+      border: 1px solid #0f0;
+      border-radius: 4px;
+    }
+
+    button {
+      margin: 5px;
+      padding: 8px 12px;
+      background: #0f0;
+      color: #111;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    .note {
+      border: 1px solid #0f0;
+      padding: 10px;
+      margin: 10px 0;
+      background: #222;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Notes CRUD</h1>
+
+  <!-- CREATE NOTE -->
+  <h2>Create Note</h2>
+  <input id="title" placeholder="Title">
+  <textarea id="content" placeholder="Content"></textarea>
+
+  <button onclick="createNote()">Add Note</button>
+  <button onclick="getNotes()">Display Notes</button>
+
+  <!-- UPDATE NOTE -->
+  <h2>Update Note</h2>
+
+  <input id="updateId" type="number" placeholder="Note ID">
+  <input id="updateTitle" placeholder="New Title">
+  <textarea id="updateContent" placeholder="New Content"></textarea>
+
+  <button onclick="updateNote()">Update Note</button>
+
+  <!-- NOTES -->
+  <h2>All Notes</h2>
+  <div id="notes"></div>
+
+  <script>
+    const API = "/notes";
+
+    // Display all notes
+    async function getNotes() {
+      const res = await fetch(API);
+      const data = await res.json();
+
+      const container = document.getElementById("notes");
+      container.innerHTML = "";
+
+      if (data.error) {
+        container.innerHTML = `<p>${data.error}</p>`;
+        return;
+      }
+
+      data.forEach(n => {
+        const div = document.createElement("div");
+        div.className = "note";
+
+        div.innerHTML = `
+          <strong>ID:</strong> ${n.id}<br>
+          <strong>Title:</strong> ${n.title}<br>
+          <strong>Content:</strong> ${n.content}<br><br>
+
+          <button onclick="fillUpdateForm(${n.id}, '${n.title.replace(/'/g, "\\'")}', '${n.content.replace(/'/g, "\\'")}')">
+            Update
+          </button>
+
+          <button onclick="deleteNote(${n.id})">
+            Delete
+          </button>
+        `;
+
+        container.appendChild(div);
+      });
+    }
+
+    // Create Note
+    async function createNote() {
+      const title = document.getElementById("title").value;
+      const content = document.getElementById("content").value;
+
+      if (!title || !content) {
+        alert("Please fill all fields.");
+        return;
+      }
+
+      await fetch(API, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          title,
+          content
+        })
+      });
+
+      alert("Note Added Successfully!");
+
+      document.getElementById("title").value = "";
+      document.getElementById("content").value = "";
+    }
+
+    // Delete Note
+    async function deleteNote(id) {
+      await fetch(`${API}/${id}`, {
+        method: "DELETE"
+      });
+
+      alert("Note Deleted Successfully!");
+    }
+
+    // Fill Update Form
+    function fillUpdateForm(id, title, content) {
+      document.getElementById("updateId").value = id;
+      document.getElementById("updateTitle").value = title;
+      document.getElementById("updateContent").value = content;
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+
+    // Update Note
+    async function updateNote() {
+      const id = document.getElementById("updateId").value;
+      const title = document.getElementById("updateTitle").value;
+      const content = document.getElementById("updateContent").value;
+
+      if (!id) {
+        alert("Please enter the Note ID.");
+        return;
+      }
+
+      await fetch(`${API}/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          title,
+          content
+        })
+      });
+
+      alert("Note Updated Successfully!");
+
+      document.getElementById("updateId").value = "";
+      document.getElementById("updateTitle").value = "";
+      document.getElementById("updateContent").value = "";
+    }
+
+    // No automatic loading of notes
+    // getNotes();
+  </script>
+
+</body>
+</html>
