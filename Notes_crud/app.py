@@ -6,6 +6,7 @@ from flask_compress import Compress
 
 # WSGI
 app=Flask(__name__)
+Compress(app)
 
 app.config.from_object("config.Config")
 
@@ -42,8 +43,16 @@ def get_notes():
 
 @app.route('/notes/<int:id>',methods=['GET'])
 def get_note_by_id(id):
-    note=next((n for n in notes if n['id']==id),None)
-    return jsonify(note if note else{"Error":"note not found"})
+    note = db.session.get(Note, id)
+    if not note:
+        return jsonify({"Error": "note not found"}), 404
+    return jsonify({
+        "id": note.id,
+        "title": note.title,
+        "content": note.content
+    }), 200
+
+
 
 @app.route('/notes',methods=['POST'])
 def create_note():
@@ -106,6 +115,7 @@ if __name__ =='__main__':
         db.create_all()
         
     app.run(
-    host="0.0.0.0",
-    port=int(os.environ.get("PORT", 5000))
+        debug=True
+    # host="0.0.0.0",
+    # port=int(os.environ.get("PORT", 5000))
     )
