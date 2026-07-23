@@ -1,121 +1,111 @@
-import os
+from flask import Flask, request, jsonify, render_template
+from flask_compress import Compress
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from extensions import db
 from models import Note
-from flask import Flask,request,redirect,jsonify,render_template
-from flask_compress import Compress
 
-# WSGI
-app=Flask(__name__)
+app = Flask(__name__)
 Compress(app)
-
 app.config.from_object("config.Config")
 
-"""
-Task to be performed 
-1.create
-2.Read
-3.Update
-4.Delete
-"""
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=["200 per day", "50 per hour"],
+    storage_uri="memory://"
+)
 
-# Start sqlalchemy
 db.init_app(app)
 
-notes=[]
-note_id=1
 @app.route('/')
 def welcome():
     return render_template('index.html')
 
-@app.route('/notes',methods=['GET'])
+# 1. READ ALL NOTES
+@app.route('/notes', methods=['GET'])
 def get_notes():
-    notes=Note.query.all()
-    result=[]
-    for note in notes:
-        result.append({
-            "id":note.id,
-            'title':note.title,
-            'content':note.content
-        })
-    if len(result)==0:
-        return jsonify({"Error":"not found notes"})
-    return jsonify(result)
+    page = request.args.get('page', 1, type=int)
+    notes_pagination = db.paginate(db.select(Note), page=page, per_page=50)
+    return jsonify([note.to_dict() for note in notes_pagination.items]), 200
 
-@app.route('/notes/<int:id>',methods=['GET'])
+# 2. READ SINGLE NOTE BY ID
+@app.route('/notes/<int:id>', methods=['GET'])
 def get_note_by_id(id):
     note = db.session.get(Note, id)
     if not note:
-        return jsonify({"Error": "note not found"}), 404
-    return jsonify({
-        "id": note.id,
-        "title": note.title,
-        "content": note.content
-    }), 200
+        return jsonify({"error": "Note not found"}), 404
+    return jsonify(note.to_dict()), 200
 
-
-
-@app.route('/notes',methods=['POST'])
+# 3. CREATE NOTE
+@app.route('/notes', methods=['POST'])
 def create_note():
-    data=request.json
-    new_note=Note(
-        title=data.get('title'),
-        content=data.get('content')
+    data = request.get_json(silent=True)
+    if not data or not data.get('title') or not data.get('content'):
+        return jsonify({"error": "Both 'title' and 'content' fields are required"}), 400
+
+    new_note = Note(
+        title=data['title'].strip(),
+        content=data['content'].strip()
     )
-    db.session.add(new_note)
-    db.session.commit()
-
-    return jsonify(
-        {
-            'id':new_note.id,
-            'title':new_note.title,
-            'content':new_note.content
-        }
-    ),201
-
-@app.route('/notes/<int:id>',methods=['PUT'])
-def update_note(id):
-    note=db.session.get(Note,id)
-
-    if not note:
-        return jsonify({"Error":"note not found!!"}),404
     
-    data=request.json
+    try:
+        db.session.add(new_note)
+        db.session.commit()
+        return jsonify(new_note.to_dict()), 201
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": "Failed to create note"}), 500
 
-    note.title=data.get('title')
-    note.content=data.get('content')
-    db.session.commit()
+# 4. UPDATE NOTE
+@app.route('/notes/<int:id>', methods=['PUT'])
+def update_note(id):
+    note = db.session.get(Note, id)
+    if not note:
+        return jsonify({"error": "Note not found"}), 404
 
-    return jsonify({
-            'id':note.id,
-            'title':note.title,
-            'content':note.content
-    }),200
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({"error": "Invalid or missing JSON payload"}), 400
 
-# Delete
+    title = data.get('title')
+    content = data.get('content')
+
+    if title is not None:
+        note.title = title.strip()
+    if content is not None:
+        note.content = content.strip()
+
+    try:
+        db.session.commit()
+        return jsonify(note.to_dict()), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": "Failed to update note"}), 500
+
+# 5. DELETE NOTE
 @app.route('/notes/<int:id>', methods=['DELETE'])
 def delete_note(id):
-    note =db.session.get(Note,id)
+    note = db.session.get(Note, id)
     if not note:
-        return jsonify({'Error': 'Note not found'}), 404
-    db.session.delete(note)
-    db.session.commit()
+        return jsonify({'error': 'Note not found'}), 404
 
-    # # Reassign IDs sequentially
-    # for idx, n in enumerate(notes, start=1):
-    #     n['id'] = idx
+    try:
+        db.session.delete(note)
+        db.session.commit()
+        return jsonify({'message': f'Note with id {id} deleted successfully'}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": "Failed to delete note"}), 500
 
-    # # Reset counter
-    # note_id = len(notes) + 1
-
-    return jsonify({'Message': f'Note with id {id} deleted Successfully'}), 200
-
-
-if __name__ =='__main__':
+if __name__ == '__main__':
+    import os
     with app.app_context():
         db.create_all()
         
+    is_debug = os.environ.get("FLASK_DEBUG", "True").lower() == "true"
     app.run(
-        debug=True
-    # host="0.0.0.0",
-    # port=int(os.environ.get("PORT", 5000))
+        debug=is_debug,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000))
     )

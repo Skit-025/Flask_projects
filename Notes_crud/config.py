@@ -4,5 +4,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Config:
-    SQLALCHEMY_DATABASE_URI=(f"postgresql://postgres:{os.getenv('DB_PASSWORD')}@localhost:5432/notes_crud")
+    SECRET_KEY = os.getenv("SECRET_KEY", "fallback-dev-key-change-in-prod")
+    MAX_CONTENT_LENGTH = 1 * 1024 * 1024
+    SQLALCHEMY_DATABASE_URI = (f"postgresql://postgres:{os.getenv('DB_PASSWORD')}@localhost:5432/notes_crud")
     SQLALCHEMY_TRACK_MODIFICATIONS = False

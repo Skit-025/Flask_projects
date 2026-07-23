@@ -9,3 +9,10 @@ class Note(db.Model):
 
     def __repr__(self):
         return f"<Note {self.id}:{self.title}>"
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "title": self.title,
+            "content": self.content
+        }

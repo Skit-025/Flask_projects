@@ -1,0 +1,11 @@
+{
+    "cSpell.words": [
+        "colorama",
+        "dotenv",
+        "gunicorn",
+        "itsdangerous",
+        "psycopg",
+        "Werkzeug",
+        "zstd"
+    ]
+}
