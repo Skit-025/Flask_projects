@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="https://img.magnific.com/free-vector/bird-colorful-gradient-design-vector_343694-2506.jpg?semt=ais_hybrid&w=740&q=80" />
+  <title>Notes Vault</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Pre-compiled Tailwind CSS CDN (Fixes cdn.tailwindcss.com production warning) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="relative min-h-screen flex flex-col justify-between p-4 md:p-8">
+
+  <!-- Background Vector Mountain Silhouettes & Glowing Sun -->
+  <div class="fixed inset-0 pointer-events-none z-0">
+    <!-- Horizon Glow Sun -->
+    <div class="absolute bottom-[22vh] right-[20%] w-48 h-48 rounded-full bg-gradient-to-t from-pink-500 via-purple-500 to-amber-300 blur-[3px] opacity-75 shadow-[0_0_140px_rgba(236,72,153,0.8)]"></div>
+    
+    <!-- Vector Mountains -->
+    <svg class="absolute bottom-0 left-0 right-0 w-full h-48 md:h-64" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#1a092b" opacity="0.8" d="M0,224L60,197.3C120,171,240,117,360,138.7C480,160,600,256,720,240C840,224,960,96,1080,106.7C1200,117,1320,213,1380,261.3L1440,310L1440,320L0,320Z"></path>
+      <path fill="#0f051c" opacity="0.95" d="M0,288L48,250.7C96,213,192,139,288,149.3C384,160,480,256,576,245.3C672,235,768,117,864,112C960,107,1056,213,1152,229.3C1248,245,1344,171,1392,134.4L1440,96L1440,320L0,320Z"></path>
+      <path fill="#06020c" d="M0,256L80,213.3C160,171,320,85,480,128C640,171,800,341,960,298.7C1120,256,1280,128,1360,64L1440,0L1440,320L0,320Z"></path>
+    </svg>
+  </div>
+
+  <div class="relative z-10 max-w-7xl mx-auto w-full flex-1">
+
+    <!-- Top Header Bar -->
+    <header class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 mb-8 border-b border-purple-500/20">
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-pink-400 via-purple-300 to-cyan-300">
+          Daily Notes Studio
+        </h1>
+        <p class="text-xs font-mono text-purple-300/70">Tactile Modern Form • Cool UI</p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="#notesSection" class="px-3.5 py-1.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-xs font-mono text-purple-200 hover:bg-purple-500/30 transition-colors">
+          <i class="fa-solid fa-arrow-down mr-1"></i> Scroll to Notes
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Layout (Matching Reference Composition) -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
+
+      <!-- LEFT COLUMN: Glowing Tactile Form Card -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <!-- Note Creation Form Card -->
+        <div class="glow-card-frame p-6 md:p-8 relative">
+          
+          <div class="mb-6">
+            <h2 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-purple-300">
+              Note Entry Vault
+            </h2>
+            <p class="text-xs font-mono text-slate-400 mt-0.5">Interactive • Form</p>
+          </div>
+
+          <!-- Create Note Form -->
+          <form onsubmit="event.preventDefault(); createNote();" class="space-y-5">
+            <div>
+              <label for="title" class="block text-xs font-bold text-slate-200 mb-2 tracking-wide">
+                Note Title
+              </label>
+              <input type="text" id="title" placeholder="Enter note title..." required
+                class="w-full px-5 py-3.5 pill-input-teal text-sm placeholder-teal-200/50">
+            </div>
+
+            <div>
+              <label for="content" class="block text-xs font-bold text-slate-200 mb-2 tracking-wide">
+                Note Content
+              </label>
+              <textarea id="content" rows="6" placeholder="Type your note content..." required
+                class="w-full px-5 py-3.5 pill-input-amber text-sm placeholder-amber-200/50 resize-none"></textarea>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="submit" 
+                class="glow-submit-btn px-6 py-3.5 text-cyan-300 font-bold text-sm flex items-center gap-3 cursor-pointer">
+                <span>Submit Note</span>
+                <div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-cyan-300">
+                  <i class="fa-solid fa-arrow-right text-xs"></i>
+                </div>
+              </button>
+            </div>
+          </form>
+
+        </div>
+
+        <!-- Edit Form Card (Revealed when editing) -->
+        <div id="editPanel" class="glow-card-frame p-6 border-amber-500/50 hidden">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-amber-300">Update Existing Note</h3>
+            <button onclick="cancelUpdate()" class="text-xs text-slate-400 hover:text-white">
+              <i class="fa-solid fa-xmark"></i> Cancel
+            </button>
+          </div>
+
+          <!-- Hidden Input for ID -->
+          <input type="hidden" id="updateId">
+
+          <form onsubmit="event.preventDefault(); updateNote();" class="space-y-4">
+            <div>
+              <label for="updateTitle" class="block text-xs font-bold text-amber-200/80 mb-1">Update Title</label>
+              <input type="text" id="updateTitle" required class="w-full px-4 py-3 pill-input-teal text-sm">
+            </div>
+
+            <div>
+              <label for="updateContent" class="block text-xs font-bold text-amber-200/80 mb-1">Update Content</label>
+              <textarea id="updateContent" rows="5" required class="w-full px-4 py-3 pill-input-amber text-sm resize-none"></textarea>
+            </div>
+
+            <div class="flex gap-3">
+              <button type="submit" class="flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-sm transition-colors cursor-pointer">
+                Save Changes
+              </button>
+              <button type="button" onclick="cancelUpdate()" class="px-4 py-3 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Parachute Notes Sky Stage -->
+      <div id="notesSection" class="lg:col-span-7 space-y-6">
+        
+        <!-- Search & Filter Controls -->
+        <div class="glow-card-frame p-4 flex items-center justify-between gap-4">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-purple-300/60 text-xs"></i>
+            <input type="text" id="searchFilter" oninput="filterNotes()" placeholder="Filter saved notes..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-purple-950/40 border border-purple-500/30 text-xs text-white placeholder-purple-300/40 focus:outline-none focus:border-pink-400">
+          </div>
+          <span id="noteCount" class="text-xs font-mono text-purple-300 px-3 py-1.5 rounded-lg bg-purple-900/40 border border-purple-500/30">
+            0 Notes
+          </span>
+        </div>
+
+        <!-- Notes Display Grid -->
+        <div id="notes" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- Dynamically filled with parachute-style note paper cards -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="glow-card-frame p-12 text-center hidden">
+          <div class="w-16 h-16 rounded-2xl bg-purple-500/20 text-purple-300 mx-auto flex items-center justify-center text-2xl mb-3">
+            <i class="fa-solid fa-parachute-box"></i>
+          </div>
+          <h3 class="text-base font-bold text-white mb-1">No Notes Saved Yet</h3>
+          <p class="text-xs text-purple-300/70">Submit your first note using the form on the left.</p>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- FOOTER SECTION (Made by Aditya, GitHub, Contact Support) -->
+    <footer class="glow-card-frame p-8 mb-8 mt-12">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        
+        <!-- Brand & Developer Info -->
+        <div class="space-y-1 text-center md:text-left">
+          <h4 class="text-lg font-bold text-white flex items-center justify-center md:justify-start gap-2">
+            <span>Notes Vault❤️</span>
+            <span class="text-xs font-normal text-purple-300 bg-purple-500/20 px-2.5 py-0.5 rounded-full border border-purple-500/30">v0.1</span>
+          </h4>
+          <p class="text-xs text-slate-400">
+            Designed & Developed with <i class="fa-solid fa-heart text-pink-500 mx-0.5"></i> by <span class="text-pink-400 font-bold">Aditya</span>
+          </p>
+        </div>
+
+        <!-- Links & Support -->
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <!-- GitHub Link -->
+          <a href="https://github.com/Skit-025" target="_blank" rel="noopener noreferrer"
+            class="px-4 py-2.5 rounded-xl bg-purple-950/60 border border-purple-500/30 hover:border-pink-400 text-slate-200 text-xs font-semibold flex items-center gap-2 transition-all hover:scale-105 shadow-md">
+            <i class="fa-brands fa-github text-base text-purple-300"></i>
+            <span>GitHub Profile</span>
+          </a>
+
+          <!-- Contact Support Email -->
+          <a href="mailto:codesheritage@gmail.com"
+            class="px-4 py-2.5 rounded-xl bg-cyan-950/60 border border-cyan-500/30 hover:border-cyan-400 text-slate-200 text-xs font-semibold flex items-center gap-2 transition-all hover:scale-105 shadow-md">
+            <i class="fa-solid fa-envelope text-base text-cyan-300"></i>
+            <span>Contact Support</span>
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Copyright Notice -->
+      <div class="mt-6 pt-6 border-t border-purple-500/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-mono">
+        <p>© 2026 Aditya. All rights reserved.</p>
+        <p class="flex items-center gap-1.5 text-purple-400/80">
+          <i class="fa-solid fa-lock text-[10px]"></i> Secure RESTful Flask Application
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="px-4 py-3 rounded-xl bg-slate-900 border border-cyan-500/50 text-white text-xs font-mono shadow-2xl flex items-center gap-3">
+      <i id="toastIcon" class="fa-solid fa-circle-check text-cyan-400 text-base"></i>
+      <span id="toastMsg">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Preserved JavaScript Application Logic -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
