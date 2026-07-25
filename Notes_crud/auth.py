@@ -1,6 +1,6 @@
 import random
 from datetime import datetime, timedelta
-
+from flask_jwt_extended import create_access_token,jwt_required,get_jwt_identity
 from flask import Blueprint, request, jsonify
 from werkzeug.security import generate_password_hash
 from werkzeug.security import check_password_hash
@@ -212,8 +212,14 @@ def login():
             return jsonify({
                 "error":"Invalid email or password"
             }),401
+        access_token=create_access_token(identity=str(user.user_id))
         return jsonify({
-            "message":"Login credentials verified"
+            "message":"Login successful",
+            "access_token":access_token,
+            "user":{
+                "id":user.user_id,
+                "email":user.email
+            }
             }),200
     except Exception as e:
         print(e)
