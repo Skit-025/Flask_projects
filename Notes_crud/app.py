@@ -1,8 +1,9 @@
 from flask import Flask, request, jsonify, render_template
+from flask_jwt_extended import jwt_required, get_jwt_identity
 from flask_compress import Compress
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from extensions import db,mail
+from extensions import db,mail,jwt
 from models import Note
 from auth import auth
 
@@ -20,6 +21,7 @@ limiter = Limiter(
 
 db.init_app(app)
 mail.init_app(app)
+jwt.init_app(app)
 
 @app.route('/')
 def welcome():
@@ -27,29 +29,44 @@ def welcome():
 
 # 1. READ ALL NOTES
 @app.route('/notes', methods=['GET'])
+@jwt_required()
 def get_notes():
+    current_user_id=int(get_jwt_identity())
     page = request.args.get('page', 1, type=int)
-    notes_pagination = db.paginate(db.select(Note), page=page, per_page=50)
+    stmt=db.select(Note).filter_by(user_id=current_user_id)
+    notes_pagination = db.paginate(
+        stmt,
+        page=page,
+        per_page=50
+        )
     return jsonify([note.to_dict() for note in notes_pagination.items]), 200
 
 # 2. READ SINGLE NOTE BY ID
 @app.route('/notes/<int:id>', methods=['GET'])
+@jwt_required()
 def get_note_by_id(id):
-    note = db.session.get(Note, id)
+    current_user_id=int(get_jwt_identity())
+    note = Note.query.filter_by(
+        id=id,
+        user_id=current_user_id
+    ).fist()
     if not note:
         return jsonify({"error": "Note not found"}), 404
     return jsonify(note.to_dict()), 200
 
 # 3. CREATE NOTE
 @app.route('/notes', methods=['POST'])
+@jwt_required()
 def create_note():
+    current_user_id=int(get_jwt_identity())
     data = request.get_json(silent=True)
     if not data or not data.get('title') or not data.get('content'):
         return jsonify({"error": "Both 'title' and 'content' fields are required"}), 400
 
     new_note = Note(
         title=data['title'].strip(),
-        content=data['content'].strip()
+        content=data['content'].strip(),
+        user_id=current_user_id
     )
     
     try:
@@ -62,8 +79,13 @@ def create_note():
 
 # 4. UPDATE NOTE
 @app.route('/notes/<int:id>', methods=['PUT'])
+@jwt_required()
 def update_note(id):
-    note = db.session.get(Note, id)
+    current_user_id=int(get_jwt_identity())
+    note = Note.query.filter_by(
+        id=id,
+        user_id=current_user_id
+    ).first()
     if not note:
         return jsonify({"error": "Note not found"}), 404
 
@@ -88,8 +110,13 @@ def update_note(id):
 
 # 5. DELETE NOTE
 @app.route('/notes/<int:id>', methods=['DELETE'])
+@jwt_required()
 def delete_note(id):
-    note = db.session.get(Note, id)
+    current_user_id=int(get_jwt_identity())
+    note = Note.quer.filter_by(
+        id=id,
+        user_id=current_user_id
+    ).first()
     if not note:
         return jsonify({'error': 'Note not found'}), 404
 
