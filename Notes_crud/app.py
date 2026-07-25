@@ -2,12 +2,14 @@ from flask import Flask, request, jsonify, render_template
 from flask_compress import Compress
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from extensions import db
+from extensions import db,mail
 from models import Note
+from auth import auth
 
 app = Flask(__name__)
 Compress(app)
 app.config.from_object("config.Config")
+app.register_blueprint(auth)
 
 limiter = Limiter(
     get_remote_address,
@@ -17,6 +19,7 @@ limiter = Limiter(
 )
 
 db.init_app(app)
+mail.init_app(app)
 
 @app.route('/')
 def welcome():
