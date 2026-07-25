@@ -1,227 +1,1735 @@
 <!DOCTYPE html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/svg+xml" href="https://img.magnific.com/free-vector/bird-colorful-gradient-design-vector_343694-2506.jpg?semt=ais_hybrid&w=740&q=80" />
-  <title>Notes Vault</title>
-  
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <title>Notes Vault — Secure Flask & PostgreSQL Note Management</title>
+  <meta name="description" content="A secure, full-stack note management app built with Flask and PostgreSQL — featuring JWT authentication, OTP email verification, and complete user data isolation.">
+  <meta name="author" content="Aditya Prasad Barik">
+  <meta name="theme-color" content="#070B08">
+
+  <!-- Open Graph / Social Meta Tags -->
+  <meta property="og:title" content="Notes Vault — Fortified Private Notes">
+  <meta property="og:description" content="Flask + PostgreSQL note management with JWT authentication and SMTP OTP email verification.">
+  <meta property="og:type" content="website">
+
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  
-  <!-- FontAwesome 6 CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
-  <!-- Pre-compiled Tailwind CSS CDN (Fixes cdn.tailwindcss.com production warning) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & TOKENS
+       ========================================================================== */
+    :root {
+      --void: #060907;
+      --near-black: #0B0F0C;
+      --deep-green: #0E1712;
+      --panel-bg: rgba(18, 30, 23, 0.72);
+      --panel-border: rgba(201, 167, 104, 0.22);
+      --emerald: #1F4430;
+      --emerald-bright: #4E9169;
+      --emerald-glow: rgba(78, 145, 105, 0.35);
+      --gold: #C9A768;
+      --gold-bright: #EDD198;
+      --gold-dark: #8F6E3B;
+      --gold-glow: rgba(201, 167, 104, 0.3);
+      --text: #F2F2F0;
+      --text-dim: #A3B3A9;
+      --text-muted: #6B7C72;
+      --line: rgba(201, 167, 104, 0.25);
+      --radius-sm: 4px;
+      --radius-md: 10px;
+      --radius-lg: 18px;
+      --font-display: 'Cinzel', serif;
+      --font-serif: 'Cormorant Garamond', serif;
+      --font-sans: 'Inter', sans-serif;
+      --font-code: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      background-color: var(--void);
+      color: var(--text);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--void);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Accessibility reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Selection */
+    ::selection {
+      background: var(--emerald-bright);
+      color: #ffffff;
+    }
+
+    /* Typography Utilities */
+    h1, h2, h3, .heading-serif {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .eyebrow, .nav-link, .btn, .card-label, .tag-badge {
+      font-family: var(--font-display);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       BACKGROUND & AMBIENT SCENE
+       ========================================================================== */
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 90% 70% at 50% 15%, rgba(78, 145, 105, 0.18), transparent 65%),
+        radial-gradient(ellipse 70% 60% at 85% 75%, rgba(31, 68, 48, 0.25), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 15% 85%, rgba(201, 167, 104, 0.08), transparent 60%),
+        linear-gradient(180deg, #050806 0%, #0B140F 50%, #050806 100%);
+    }
+
+    .bg-scene canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.65;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse 130% 95% at 50% 35%, transparent 35%, rgba(5, 8, 6, 0.78) 100%);
+    }
+
+    .bg-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.04;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .content-wrapper {
+      position: relative;
+      z-index: 3;
+    }
+
+    /* ==========================================================================
+       NAVIGATION BAR
+       ========================================================================== */
+    header.site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 20px 48px;
+      transition: all 0.4s ease;
+      background: linear-gradient(180deg, rgba(6, 9, 7, 0.9), rgba(6, 9, 7, 0));
+    }
+
+    header.site-header.scrolled {
+      padding: 14px 48px;
+      background: rgba(11, 15, 12, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--panel-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    nav.nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--gold-bright);
+      text-decoration: none;
+      transition: text-shadow 0.3s ease;
+    }
+
+    .logo-brand:hover {
+      text-shadow: 0 0 16px rgba(237, 209, 152, 0.6);
+    }
+
+    .logo-icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: radial-gradient(circle, var(--emerald) 0%, var(--deep-green) 100%);
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(201, 167, 104, 0.3);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-link {
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.3s ease;
+      position: relative;
+      padding: 6px 0;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold-bright), var(--emerald-bright));
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--gold-bright);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Buttons */
+    .btn {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 11px 26px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      outline: none;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--panel-border);
+      color: var(--gold-bright);
+      background: rgba(18, 30, 23, 0.4);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--gold-bright);
+      color: #ffffff;
+      background: rgba(201, 167, 104, 0.12);
+      box-shadow: 0 0 20px rgba(201, 167, 104, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .btn-solid {
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 60%, var(--gold-dark) 100%);
+      color: #0A0E0B;
+      border: 1px solid var(--gold-bright);
+      font-weight: 700;
+      box-shadow: 0 4px 20px rgba(201, 167, 104, 0.25);
+    }
+
+    .btn-solid:hover {
+      box-shadow: 0 0 30px rgba(237, 209, 152, 0.6);
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--gold-bright);
+      font-size: 18px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       HERO SECTION
+       ========================================================================== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 140px 48px 90px;
+      max-width: 1400px;
+      margin: 0 auto;
+      gap: 60px;
+    }
+
+    .hero-content {
+      flex: 1.1;
+      max-width: 660px;
+    }
+
+    .hero-graphics {
+      flex: 0.9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1000px;
+    }
+
+    /* Hero Load Stagger Reveals */
+    .hero-reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes heroFadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .eyebrow-tag {
+      font-size: 11px;
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 6px 14px;
+      background: rgba(201, 167, 104, 0.08);
+      border: 1px solid rgba(201, 167, 104, 0.2);
+      border-radius: 20px;
+      backdrop-filter: blur(6px);
+    }
+
+    .eyebrow-tag i {
+      font-size: 9px;
+      color: var(--gold);
+    }
+
+    .hero-title {
+      font-size: clamp(52px, 6.2vw, 96px);
+      line-height: 1.02;
+      margin-bottom: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #FFFFFF 0%, var(--gold-bright) 45%, var(--gold) 75%, var(--emerald-bright) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-sub {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 2.5vw, 32px);
+      color: #D2E0D7;
+      margin-bottom: 22px;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .hero-description {
+      color: var(--text-dim);
+      font-size: 16px;
+      line-height: 1.75;
+      margin-bottom: 36px;
+      max-width: 580px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .tech-badges-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 24px;
+      border-top: 1px solid rgba(201, 167, 104, 0.15);
+    }
+
+    .tech-pill {
+      font-size: 11px;
+      font-family: var(--font-code);
+      color: var(--text-dim);
+      background: rgba(14, 23, 18, 0.6);
+      border: 1px solid rgba(78, 145, 105, 0.25);
+      padding: 4px 10px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tech-pill span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      box-shadow: 0 0 8px var(--emerald-bright);
+    }
+
+    /* 3D TREE MEDALLION EMBLEM */
+    .emblem-wrapper {
+      position: relative;
+      width: min(480px, 88vw);
+      aspect-ratio: 1;
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+    }
+
+    .emblem-aura {
+      position: absolute;
+      inset: -12%;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--emerald-glow) 0%, rgba(31, 68, 48, 0.15) 50%, transparent 70%);
+      filter: blur(25px);
+      animation: auraPulse 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes auraPulse {
+      0% { opacity: 0.5; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1.06); }
+    }
+
+    .emblem-svg-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8));
+    }
+
+    /* ==========================================================================
+       SECTION SHARED STYLES
+       ========================================================================== */
+    section.section-block {
+      padding: 120px 48px;
+      max-width: 1400px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 72px;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      color: var(--gold-bright);
+      margin-bottom: 14px;
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(201, 167, 104, 0.08);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+    }
+
+    .section-title {
+      font-size: clamp(36px, 4.2vw, 56px);
+      color: var(--text);
+      line-height: 1.12;
+      margin-bottom: 18px;
+    }
+
+    .section-desc {
+      color: var(--text-dim);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    /* Scroll Reveal Animation */
+    .fade-scroll {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .fade-scroll.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       FEATURES SECTION (4-CARD GRID WITH 3D BADGES)
+       ========================================================================== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 28px;
+    }
+
+    @media (max-width: 1100px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .features-grid { grid-template-columns: 1fr; }
+    }
+
+    .feature-card {
+      background: linear-gradient(165deg, rgba(22, 38, 28, 0.65) 0%, rgba(11, 17, 13, 0.8) 100%);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-md);
+      padding: 36px 28px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--gold-bright);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), 0 0 25px rgba(201, 167, 104, 0.15);
+    }
+
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+
+    /* 3D BADGE GRAPHICS IN FEATURE CARDS */
+    .feature-badge-wrap {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 24px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-badge-wrap svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+      transition: transform 0.4s ease;
+    }
+
+    .feature-card:hover .feature-badge-wrap svg {
+      transform: scale(1.08) rotate(2deg);
+    }
+
+    .feature-card h3 {
+      font-size: 22px;
+      color: var(--text);
+      margin-bottom: 12px;
+      font-weight: 600;
+      font-family: var(--font-serif);
+    }
+
+    .feature-card p {
+      color: var(--text-dim);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE ENCRYPTION DEMO SECTION
+       ========================================================================== */
+    .demo-container {
+      background: linear-gradient(160deg, rgba(18, 30, 23, 0.8) 0%, rgba(9, 14, 11, 0.9) 100%);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      padding: 48px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    @media (max-width: 900px) {
+      .demo-grid { grid-template-columns: 1fr; }
+    }
+
+    .demo-input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .demo-label {
+      font-size: 12px;
+      color: var(--gold-bright);
+      font-family: var(--font-display);
+      letter-spacing: 0.1em;
+    }
+
+    .demo-input, .demo-textarea {
+      width: 100%;
+      background: rgba(6, 9, 7, 0.7);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .demo-input:focus, .demo-textarea:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 15px rgba(201, 167, 104, 0.2);
+    }
+
+    .demo-output-box {
+      background: rgba(6, 9, 7, 0.95);
+      border: 1px solid rgba(78, 145, 105, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      font-family: var(--font-code);
+      font-size: 12.5px;
+      color: var(--emerald-bright);
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .demo-output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(78, 145, 105, 0.2);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: var(--gold-bright);
+    }
+
+    /* ==========================================================================
+       ABOUT CREATOR SECTION
+       ========================================================================== */
+    .about-card {
+      display: flex;
+      gap: 50px;
+      align-items: center;
+      background: linear-gradient(160deg, rgba(22, 38, 28, 0.6) 0%, rgba(10, 15, 11, 0.75) 100%);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      padding: 60px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 820px) {
+      .about-card {
+        flex-direction: column;
+        padding: 36px;
+        text-align: center;
+      }
+    }
+
+    .about-avatar-container {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .about-avatar-ring {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, var(--emerald-bright) 0%, var(--emerald) 50%, var(--deep-green) 100%);
+      border: 2px solid var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      box-shadow: 0 0 30px rgba(201, 167, 104, 0.35), inset 0 0 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .about-body h3 {
+      font-size: 30px;
+      color: var(--gold-bright);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .about-body p {
+      color: var(--text-dim);
+      font-size: 15.5px;
+      line-height: 1.8;
+      margin-bottom: 24px;
+      max-width: 720px;
+    }
+
+    .about-links {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .about-link-item {
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.3s ease;
+      border-bottom: 1px dashed var(--gold);
+      padding-bottom: 2px;
+    }
+
+    .about-link-item:hover {
+      color: #ffffff;
+      border-bottom-style: solid;
+    }
+
+    /* ==========================================================================
+       CTA BAND & FOOTER
+       ========================================================================== */
+    .cta-band {
+      text-align: center;
+      padding: 100px 48px;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(31, 68, 48, 0.3), transparent 70%);
+      border-top: 1px solid var(--panel-border);
+      border-bottom: 1px solid var(--panel-border);
+      position: relative;
+    }
+
+    .cta-band h2 {
+      font-size: clamp(32px, 3.8vw, 48px);
+      margin-bottom: 18px;
+      color: var(--text);
+    }
+
+    .cta-band p {
+      color: var(--text-dim);
+      font-size: 16px;
+      margin-bottom: 36px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    footer.site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 36px 48px;
+      background: var(--near-black);
+      border-top: 1px solid var(--panel-border);
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 100%;
+    }
+
+    footer.site-footer a {
+      color: var(--gold-bright);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    footer.site-footer a:hover {
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       AUTH MODAL (INTERACTIVE LOGIN & REGISTER)
+       ========================================================================== */
+    .auth-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(4, 7, 5, 0.85);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .auth-modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .auth-card {
+      background: linear-gradient(160deg, rgba(22, 38, 28, 0.95) 0%, rgba(11, 16, 12, 0.98) 100%);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-lg);
+      width: min(440px, 100%);
+      padding: 40px 36px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(201, 167, 104, 0.2);
+      transform: translateY(20px) scale(0.95);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .auth-modal-overlay.active .auth-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 20px;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .modal-close-btn:hover {
+      color: var(--gold-bright);
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+
+    .auth-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-family: var(--font-display);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 6px 12px;
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .auth-tab-btn.active {
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .auth-tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -13px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--gold-bright);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      color: var(--gold-bright);
+      font-family: var(--font-display);
+      margin-bottom: 8px;
+      letter-spacing: 0.08em;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(6, 9, 7, 0.8);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .form-input:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 15px rgba(201, 167, 104, 0.25);
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px;
+    }
+
+    .auth-feedback {
+      margin-top: 16px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 20px;
+    }
+    .auth-feedback.success { color: var(--emerald-bright); }
+    .auth-feedback.error { color: #f87171; }
+
+    /* Mobile Responsive Overrides */
+    @media (max-width: 860px) {
+      header.site-header { padding: 16px 24px; }
+      header.site-header.scrolled { padding: 12px 24px; }
+      .nav-links { display: none; }
+      .nav-links.mobile-open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(11, 15, 12, 0.95);
+        backdrop-filter: blur(20px);
+        padding: 24px;
+        border-bottom: 1px solid var(--panel-border);
+        gap: 20px;
+      }
+      .mobile-toggle { display: block; }
+      .hero {
+        flex-direction: column;
+        padding: 120px 24px 60px;
+        text-align: center;
+      }
+      .eyebrow-tag { margin-left: auto; margin-right: auto; }
+      .hero-ctas { justify-content: center; }
+      .tech-badges-row { justify-content: center; }
+      section.section-block { padding: 80px 24px; }
+      .cta-band { padding: 70px 24px; }
+      footer.site-footer { padding: 28px 24px; flex-direction: column; text-align: center; }
+    }
+  </style>
 </head>
+<body>
 
-<body class="relative min-h-screen flex flex-col justify-between p-4 md:p-8">
-
-  <!-- Background Vector Mountain Silhouettes & Glowing Sun -->
-  <div class="fixed inset-0 pointer-events-none z-0">
-    <!-- Horizon Glow Sun -->
-    <div class="absolute bottom-[22vh] right-[20%] w-48 h-48 rounded-full bg-gradient-to-t from-pink-500 via-purple-500 to-amber-300 blur-[3px] opacity-75 shadow-[0_0_140px_rgba(236,72,153,0.8)]"></div>
-    
-    <!-- Vector Mountains -->
-    <svg class="absolute bottom-0 left-0 right-0 w-full h-48 md:h-64" viewBox="0 0 1440 320" preserveAspectRatio="none">
-      <path fill="#1a092b" opacity="0.8" d="M0,224L60,197.3C120,171,240,117,360,138.7C480,160,600,256,720,240C840,224,960,96,1080,106.7C1200,117,1320,213,1380,261.3L1440,310L1440,320L0,320Z"></path>
-      <path fill="#0f051c" opacity="0.95" d="M0,288L48,250.7C96,213,192,139,288,149.3C384,160,480,256,576,245.3C672,235,768,117,864,112C960,107,1056,213,1152,229.3C1248,245,1344,171,1392,134.4L1440,96L1440,320L0,320Z"></path>
-      <path fill="#06020c" d="M0,256L80,213.3C160,171,320,85,480,128C640,171,800,341,960,298.7C1120,256,1280,128,1360,64L1440,0L1440,320L0,320Z"></path>
-    </svg>
+  <!-- Ambient Looping Canvas Background Scene -->
+  <div class="bg-scene">
+    <canvas id="mistCanvas"></canvas>
   </div>
+  <div class="bg-vignette"></div>
+  <div class="bg-grain"></div>
 
-  <div class="relative z-10 max-w-7xl mx-auto w-full flex-1">
+  <!-- Content Layer -->
+  <div class="content-wrapper">
 
-    <!-- Top Header Bar -->
-    <header class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 mb-8 border-b border-purple-500/20">
-      <div>
-        <h1 class="text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-pink-400 via-purple-300 to-cyan-300">
-          Daily Notes Studio
-        </h1>
-        <p class="text-xs font-mono text-purple-300/70">Tactile Modern Form • Cool UI</p>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <a href="#notesSection" class="px-3.5 py-1.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-xs font-mono text-purple-200 hover:bg-purple-500/30 transition-colors">
-          <i class="fa-solid fa-arrow-down mr-1"></i> Scroll to Notes
+    <!-- Top Navigation -->
+    <header class="site-header" id="header">
+      <nav class="nav-container">
+        <a href="#home" class="logo-brand">
+          <div class="logo-icon-wrap">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <span>Notes Vault</span>
         </a>
-      </div>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#home" class="nav-link">Home</a></li>
+          <li><a href="#features" class="nav-link">Features</a></li>
+          <li><a href="#demo" class="nav-link">Live Vault Demo</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <button class="btn btn-ghost" onclick="openAuthModal('login')">Sign In</button>
+          <button class="btn btn-solid" onclick="openAuthModal('register')">Sign Up</button>
+          <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Navigation">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </nav>
     </header>
 
-    <!-- Main Two-Column Layout (Matching Reference Composition) -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
-
-      <!-- LEFT COLUMN: Glowing Tactile Form Card -->
-      <div class="lg:col-span-5 space-y-6">
-        
-        <!-- Note Creation Form Card -->
-        <div class="glow-card-frame p-6 md:p-8 relative">
-          
-          <div class="mb-6">
-            <h2 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-purple-300">
-              Note Entry Vault
-            </h2>
-            <p class="text-xs font-mono text-slate-400 mt-0.5">Interactive • Form</p>
-          </div>
-
-          <!-- Create Note Form -->
-          <form onsubmit="event.preventDefault(); createNote();" class="space-y-5">
-            <div>
-              <label for="title" class="block text-xs font-bold text-slate-200 mb-2 tracking-wide">
-                Note Title
-              </label>
-              <input type="text" id="title" placeholder="Enter note title..." required
-                class="w-full px-5 py-3.5 pill-input-teal text-sm placeholder-teal-200/50">
-            </div>
-
-            <div>
-              <label for="content" class="block text-xs font-bold text-slate-200 mb-2 tracking-wide">
-                Note Content
-              </label>
-              <textarea id="content" rows="6" placeholder="Type your note content..." required
-                class="w-full px-5 py-3.5 pill-input-amber text-sm placeholder-amber-200/50 resize-none"></textarea>
-            </div>
-
-            <div class="flex justify-end pt-2">
-              <button type="submit" 
-                class="glow-submit-btn px-6 py-3.5 text-cyan-300 font-bold text-sm flex items-center gap-3 cursor-pointer">
-                <span>Submit Note</span>
-                <div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-cyan-300">
-                  <i class="fa-solid fa-arrow-right text-xs"></i>
-                </div>
-              </button>
-            </div>
-          </form>
-
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <div class="eyebrow-tag hero-reveal" style="animation-delay: 0.1s;">
+          <i class="fa-solid fa-shield-halved"></i> Secure &middot; Encrypted &middot; Yours
         </div>
 
-        <!-- Edit Form Card (Revealed when editing) -->
-        <div id="editPanel" class="glow-card-frame p-6 border-amber-500/50 hidden">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base font-bold text-amber-300">Update Existing Note</h3>
-            <button onclick="cancelUpdate()" class="text-xs text-slate-400 hover:text-white">
-              <i class="fa-solid fa-xmark"></i> Cancel
-            </button>
-          </div>
+        <h1 class="hero-title hero-reveal" style="animation-delay: 0.25s;">Notes Vault</h1>
 
-          <!-- Hidden Input for ID -->
-          <input type="hidden" id="updateId">
-
-          <form onsubmit="event.preventDefault(); updateNote();" class="space-y-4">
-            <div>
-              <label for="updateTitle" class="block text-xs font-bold text-amber-200/80 mb-1">Update Title</label>
-              <input type="text" id="updateTitle" required class="w-full px-4 py-3 pill-input-teal text-sm">
-            </div>
-
-            <div>
-              <label for="updateContent" class="block text-xs font-bold text-amber-200/80 mb-1">Update Content</label>
-              <textarea id="updateContent" rows="5" required class="w-full px-4 py-3 pill-input-amber text-sm resize-none"></textarea>
-            </div>
-
-            <div class="flex gap-3">
-              <button type="submit" class="flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-sm transition-colors cursor-pointer">
-                Save Changes
-              </button>
-              <button type="button" onclick="cancelUpdate()" class="px-4 py-3 bg-slate-800 text-slate-300 rounded-xl text-sm font-semibold">
-                Cancel
-              </button>
-            </div>
-          </form>
+        <div class="hero-sub hero-reveal" style="animation-delay: 0.4s;">
+          Your Private Notes, Fortified by Modern Security
         </div>
 
+        <p class="hero-description hero-reveal" style="animation-delay: 0.55s;">
+          A secure, full-stack note management app built with Flask and PostgreSQL — featuring
+          JWT authentication, OTP email verification, and complete per-user data isolation across a RESTful CRUD system.
+        </p>
+
+        <div class="hero-ctas hero-reveal" style="animation-delay: 0.7s;">
+          <button class="btn btn-solid" onclick="openAuthModal('register')">
+            <i class="fa-solid fa-key"></i> Get Started
+          </button>
+          <a href="https://github.com/Skit-025" target="_blank" rel="noopener" class="btn btn-ghost">
+            <i class="fa-brands fa-github"></i> View on GitHub
+          </a>
+        </div>
+
+        <div class="tech-badges-row hero-reveal" style="animation-delay: 0.85s;">
+          <div class="tech-pill"><span class="dot"></span> Python Flask</div>
+          <div class="tech-pill"><span class="dot"></span> PostgreSQL</div>
+          <div class="tech-pill"><span class="dot"></span> JWT Auth</div>
+          <div class="tech-pill"><span class="dot"></span> SMTP OTP</div>
+          <div class="tech-pill"><span class="dot"></span> SQLAlchemy ORM</div>
+        </div>
       </div>
 
-      <!-- RIGHT COLUMN: Parachute Notes Sky Stage -->
-      <div id="notesSection" class="lg:col-span-7 space-y-6">
-        
-        <!-- Search & Filter Controls -->
-        <div class="glow-card-frame p-4 flex items-center justify-between gap-4">
-          <div class="relative flex-1">
-            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-purple-300/60 text-xs"></i>
-            <input type="text" id="searchFilter" oninput="filterNotes()" placeholder="Filter saved notes..."
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-purple-950/40 border border-purple-500/30 text-xs text-white placeholder-purple-300/40 focus:outline-none focus:border-pink-400">
+      <!-- Hero 3D Emblem Graphic (Celtic Tree of Life Medallion with Lock) -->
+      <div class="hero-graphics hero-reveal" style="animation-delay: 0.45s;">
+        <div class="emblem-wrapper" id="treeEmblem">
+          <div class="emblem-aura"></div>
+          <div class="emblem-svg-container">
+            <svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <!-- Metallic Gold Gradient -->
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFF2D4"/>
+                  <stop offset="35%" stop-color="#EDD198"/>
+                  <stop offset="70%" stop-color="#C9A768"/>
+                  <stop offset="100%" stop-color="#7A5C28"/>
+                </linearGradient>
+
+                <!-- Glowing Emerald Radial -->
+                <radialGradient id="emeraldBg" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#2D6644"/>
+                  <stop offset="60%" stop-color="#142E1F"/>
+                  <stop offset="100%" stop-color="#09120C"/>
+                </radialGradient>
+
+                <!-- Bronze Rim Gradient -->
+                <linearGradient id="bronzeRim" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3A2914"/>
+                  <stop offset="50%" stop-color="#C9A768"/>
+                  <stop offset="100%" stop-color="#1F150A"/>
+                </linearGradient>
+
+                <!-- Shadow Filter -->
+                <filter id="innerGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="6" result="blur"/>
+                  <feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="shadowDiff"/>
+                  <feFlood flood-color="#EDD198" flood-opacity="0.4"/>
+                  <feComposite in2="shadowDiff" operator="in"/>
+                  <feComposite in2="SourceGraphic" operator="over"/>
+                </filter>
+              </defs>
+
+              <!-- Outer Carved Stone & Metallic Rims -->
+              <circle cx="250" cy="250" r="238" fill="url(#bronzeRim)" stroke="url(#goldGrad)" stroke-width="3"/>
+              <circle cx="250" cy="250" r="226" fill="url(#emeraldBg)" stroke="url(#goldGrad)" stroke-width="2" stroke-dasharray="8 4"/>
+
+              <!-- Celtic Outer Filigree Circle -->
+              <circle cx="250" cy="250" r="208" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.6"/>
+
+              <!-- Outer Celtic Knot Dots -->
+              <g fill="url(#goldGrad)">
+                <circle cx="250" cy="24" r="5"/><circle cx="250" cy="476" r="5"/>
+                <circle cx="24" cy="250" r="5"/><circle cx="476" cy="250" r="5"/>
+                <circle cx="90" cy="90" r="4"/><circle cx="410" cy="90" r="4"/>
+                <circle cx="90" cy="410" r="4"/><circle cx="410" cy="410" r="4"/>
+              </g>
+
+              <!-- Inner Tree Medallion Ring -->
+              <circle cx="250" cy="235" r="172" fill="#0C140F" stroke="url(#goldGrad)" stroke-width="3"/>
+
+              <!-- Intricate Celtic Tree of Life Branches & Roots -->
+              <g stroke="url(#goldGrad)" stroke-linecap="round" fill="none">
+                <!-- Main Trunk -->
+                <path d="M242 360 C242 310 246 270 250 240 C254 270 258 310 258 360 Z" fill="url(#goldGrad)"/>
+                <path d="M250 240 C230 200 180 180 140 140" stroke-width="4"/>
+                <path d="M250 240 C270 200 320 180 360 140" stroke-width="4"/>
+                <path d="M250 210 C220 170 190 140 170 95" stroke-width="3.5"/>
+                <path d="M250 210 C280 170 310 140 330 95" stroke-width="3.5"/>
+                <path d="M250 190 C250 140 230 110 210 75" stroke-width="3"/>
+                <path d="M250 190 C250 140 270 110 290 75" stroke-width="3"/>
+
+                <!-- Secondary Branch Weaves -->
+                <path d="M140 140 C120 120 115 90 135 75 C155 60 180 85 160 110" stroke-width="2.5"/>
+                <path d="M360 140 C380 120 385 90 365 75 C345 60 320 85 340 110" stroke-width="2.5"/>
+                <path d="M210 75 C200 55 220 40 235 55 C250 70 230 90 215 80" stroke-width="2"/>
+                <path d="M290 75 C300 55 280 40 265 55 C250 70 270 90 285 80" stroke-width="2"/>
+
+                <!-- Celtic Root Network at Base -->
+                <path d="M242 350 C210 360 170 370 135 340 M258 350 C290 360 330 370 365 340" stroke-width="3.5"/>
+                <path d="M246 360 C220 380 190 395 160 385 M254 360 C280 380 310 395 340 385" stroke-width="3"/>
+              </g>
+
+              <!-- Emerald Leaves (Glowing Orbs) -->
+              <g fill="#4E9169" stroke="url(#goldGrad)" stroke-width="1">
+                <circle cx="135" cy="75" r="7"/>
+                <circle cx="365" cy="75" r="7"/>
+                <circle cx="210" cy="65" r="6"/>
+                <circle cx="290" cy="65" r="6"/>
+                <circle cx="170" cy="95" r="6"/>
+                <circle cx="330" cy="95" r="6"/>
+                <circle cx="250" cy="50" r="8" fill="#EDD198"/>
+              </g>
+
+              <!-- Metallic Lock Box Plate at Bottom Center -->
+              <g filter="url(#innerGlow)">
+                <rect x="210" y="340" width="80" height="70" rx="8" fill="#0C140F" stroke="url(#goldGrad)" stroke-width="3"/>
+                <!-- Lock Shackle -->
+                <path d="M230 340 V325 C230 312 270 312 270 325 V340" stroke="url(#goldGrad)" stroke-width="4" fill="none"/>
+                <!-- Keyhole Slot -->
+                <circle cx="250" cy="368" r="9" fill="url(#goldGrad)"/>
+                <polygon points="245,368 255,368 258,390 242,390" fill="url(#goldGrad)"/>
+              </g>
+            </svg>
           </div>
-          <span id="noteCount" class="text-xs font-mono text-purple-300 px-3 py-1.5 rounded-lg bg-purple-900/40 border border-purple-500/30">
-            0 Notes
-          </span>
         </div>
+      </div>
+    </section>
 
-        <!-- Notes Display Grid -->
-        <div id="notes" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <!-- Dynamically filled with parachute-style note paper cards -->
-        </div>
-
-        <!-- Empty State -->
-        <div id="emptyState" class="glow-card-frame p-12 text-center hidden">
-          <div class="w-16 h-16 rounded-2xl bg-purple-500/20 text-purple-300 mx-auto flex items-center justify-center text-2xl mb-3">
-            <i class="fa-solid fa-parachute-box"></i>
-          </div>
-          <h3 class="text-base font-bold text-white mb-1">No Notes Saved Yet</h3>
-          <p class="text-xs text-purple-300/70">Submit your first note using the form on the left.</p>
-        </div>
-
+    <!-- Features Section (4-Card Grid with 3D Badges) -->
+    <section class="section-block" id="features">
+      <div class="section-head fade-scroll">
+        <div class="section-tag">Core Architecture</div>
+        <h2 class="section-title">Built for Security, End to End</h2>
+        <p class="section-desc">
+          Every layer of Notes Vault is engineered around isolating and protecting user data — from the relational PostgreSQL database schema up to the RESTful API response.
+        </p>
       </div>
 
-    </main>
-
-    <!-- FOOTER SECTION (Made by Aditya, GitHub, Contact Support) -->
-    <footer class="glow-card-frame p-8 mb-8 mt-12">
-      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-        
-        <!-- Brand & Developer Info -->
-        <div class="space-y-1 text-center md:text-left">
-          <h4 class="text-lg font-bold text-white flex items-center justify-center md:justify-start gap-2">
-            <span>Notes Vault❤️</span>
-            <span class="text-xs font-normal text-purple-300 bg-purple-500/20 px-2.5 py-0.5 rounded-full border border-purple-500/30">v0.1</span>
-          </h4>
-          <p class="text-xs text-slate-400">
-            Designed & Developed with <i class="fa-solid fa-heart text-pink-500 mx-0.5"></i> by <span class="text-pink-400 font-bold">Aditya</span>
+      <div class="features-grid">
+        <!-- Feature 1: JWT Auth -->
+        <div class="feature-card fade-scroll" style="transition-delay: 0.05s;">
+          <div class="feature-badge-wrap">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="badgeGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#EDD198"/>
+                  <stop offset="100%" stop-color="#8F6E3B"/>
+                </linearGradient>
+                <radialGradient id="shieldBg" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#1F4430"/>
+                  <stop offset="100%" stop-color="#0E1712"/>
+                </radialGradient>
+              </defs>
+              <path d="M50 10 L85 24 V50 C85 72 50 90 50 90 C50 90 15 72 15 50 V24 Z" fill="url(#shieldBg)" stroke="url(#badgeGold)" stroke-width="3"/>
+              <path d="M50 18 L77 30 V50 C77 67 50 81 50 81 C50 81 23 67 23 50 V30 Z" fill="none" stroke="url(#badgeGold)" stroke-width="1" opacity="0.4"/>
+              <rect x="38" y="46" width="24" height="20" rx="3" fill="#060907" stroke="url(#badgeGold)" stroke-width="2"/>
+              <path d="M43 46 V39 C43 34 57 34 57 39 V46" fill="none" stroke="url(#badgeGold)" stroke-width="2"/>
+              <circle cx="50" cy="54" r="3" fill="url(#badgeGold)"/>
+            </svg>
+          </div>
+          <h3>JWT Authentication</h3>
+          <p>
+            Stateless, token-based authentication and authorization keep every request verified and every user's session strictly isolated.
           </p>
         </div>
 
-        <!-- Links & Support -->
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          <!-- GitHub Link -->
-          <a href="https://github.com/Skit-025" target="_blank" rel="noopener noreferrer"
-            class="px-4 py-2.5 rounded-xl bg-purple-950/60 border border-purple-500/30 hover:border-pink-400 text-slate-200 text-xs font-semibold flex items-center gap-2 transition-all hover:scale-105 shadow-md">
-            <i class="fa-brands fa-github text-base text-purple-300"></i>
-            <span>GitHub Profile</span>
-          </a>
-
-          <!-- Contact Support Email -->
-          <a href="mailto:codesheritage@gmail.com"
-            class="px-4 py-2.5 rounded-xl bg-cyan-950/60 border border-cyan-500/30 hover:border-cyan-400 text-slate-200 text-xs font-semibold flex items-center gap-2 transition-all hover:scale-105 shadow-md">
-            <i class="fa-solid fa-envelope text-base text-cyan-300"></i>
-            <span>Contact Support</span>
-          </a>
+        <!-- Feature 2: OTP Verification -->
+        <div class="feature-card fade-scroll" style="transition-delay: 0.15s;">
+          <div class="feature-badge-wrap">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="42" fill="url(#shieldBg)" stroke="url(#badgeGold)" stroke-width="3"/>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="url(#badgeGold)" stroke-width="1" stroke-dasharray="4 3"/>
+              <!-- Scroll & Quill -->
+              <rect x="30" y="28" width="40" height="44" rx="4" fill="#0B140F" stroke="url(#badgeGold)" stroke-width="2"/>
+              <line x1="38" y1="38" x2="62" y2="38" stroke="url(#badgeGold)" stroke-width="2"/>
+              <line x1="38" y1="46" x2="56" y2="46" stroke="url(#badgeGold)" stroke-width="2"/>
+              <line x1="38" y1="54" x2="60" y2="54" stroke="url(#badgeGold)" stroke-width="2"/>
+              <path d="M58 30 Q72 15 78 12 Q70 28 62 38" stroke="#EDD198" stroke-width="2.5" fill="none"/>
+            </svg>
+          </div>
+          <h3>OTP Email Verification</h3>
+          <p>
+            SMTP-driven one-time passcodes confirm every user account before granting access to the private vault.
+          </p>
         </div>
 
+        <!-- Feature 3: PostgreSQL & SQLAlchemy -->
+        <div class="feature-card fade-scroll" style="transition-delay: 0.25s;">
+          <div class="feature-badge-wrap">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="42" fill="url(#shieldBg)" stroke="url(#badgeGold)" stroke-width="3"/>
+              <!-- Database Discs Stack -->
+              <ellipse cx="50" cy="32" rx="26" ry="9" fill="#14261B" stroke="url(#badgeGold)" stroke-width="2"/>
+              <path d="M24 32 V48 C24 53 76 53 76 48 V32" fill="none" stroke="url(#badgeGold)" stroke-width="2"/>
+              <ellipse cx="50" cy="48" rx="26" ry="9" fill="#0B140F" stroke="url(#badgeGold)" stroke-width="1.5" opacity="0.6"/>
+              <path d="M24 48 V64 C24 69 76 69 76 64 V48" fill="none" stroke="url(#badgeGold)" stroke-width="2"/>
+              <ellipse cx="50" cy="64" rx="26" ry="9" fill="#0B140F" stroke="url(#badgeGold)" stroke-width="2"/>
+              <circle cx="34" cy="32" r="2" fill="#4E9169"/><circle cx="34" cy="48" r="2" fill="#4E9169"/><circle cx="34" cy="64" r="2" fill="#4E9169"/>
+            </svg>
+          </div>
+          <h3>PostgreSQL + SQLAlchemy</h3>
+          <p>
+            Multi-user relational schema managed via SQLAlchemy ORM ensures structured data storage and per-user row partitioning.
+          </p>
+        </div>
+
+        <!-- Feature 4: Full RESTful CRUD -->
+        <div class="feature-card fade-scroll" style="transition-delay: 0.35s;">
+          <div class="feature-badge-wrap">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Mechanical Gear -->
+              <circle cx="50" cy="50" r="42" fill="url(#shieldBg)" stroke="url(#badgeGold)" stroke-width="3"/>
+              <path d="M50 20 L54 14 H46 L50 20 Z M50 80 L54 86 H46 L50 80 Z M20 50 L14 54 V46 L20 50 Z M80 50 L86 54 V46 L80 50 Z" fill="url(#badgeGold)"/>
+              <circle cx="50" cy="50" r="24" fill="#09100B" stroke="url(#badgeGold)" stroke-width="2"/>
+              <!-- Code Prompt </> -->
+              <text x="50" y="56" font-family="'JetBrains Mono', monospace" font-size="17" font-weight="bold" fill="#EDD198" text-anchor="middle">&lt;/&gt;</text>
+            </svg>
+          </div>
+          <h3>Full RESTful CRUD API</h3>
+          <p>
+            Create, read, update, and delete notes seamlessly through clean, predictable REST endpoints powered by Flask.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Vault Encryption Demo -->
+    <section class="section-block" id="demo">
+      <div class="section-head fade-scroll">
+        <div class="section-tag">Interactive Vault Simulator</div>
+        <h2 class="section-title">Test Notes Encryption & Payload</h2>
+        <p class="section-desc">
+          Type a sample note title and content below to inspect how Notes Vault processes request isolation, headers, and token payload simulation.
+        </p>
       </div>
 
-      <!-- Copyright Notice -->
-      <div class="mt-6 pt-6 border-t border-purple-500/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-mono">
-        <p>© 2026 Aditya. All rights reserved.</p>
-        <p class="flex items-center gap-1.5 text-purple-400/80">
-          <i class="fa-solid fa-lock text-[10px]"></i> Secure RESTful Flask Application
-        </p>
+      <div class="demo-container fade-scroll">
+        <div class="demo-grid">
+          <div class="demo-input-box">
+            <div class="demo-label"><i class="fa-solid fa-pen-to-square"></i> Draft Note Payload</div>
+            <div>
+              <label class="form-label" for="demoTitle">Note Title</label>
+              <input type="text" id="demoTitle" class="demo-input" value="Project Alpha Architecture Notes" placeholder="Enter title...">
+            </div>
+            <div>
+              <label class="form-label" for="demoContent">Secret Content</label>
+              <textarea id="demoContent" class="demo-textarea" rows="5" placeholder="Enter confidential note body...">Database migration complete. JWT secret key rotated. PostgreSQL isolation verified.</textarea>
+            </div>
+            <button class="btn btn-solid" style="align-self: flex-start;" onclick="simulateVaultLock()">
+              <i class="fa-solid fa-lock"></i> Encrypt & Simulate Payload
+            </button>
+          </div>
+
+          <div class="demo-output-box">
+            <div class="demo-output-header">
+              <span><i class="fa-solid fa-terminal"></i> API Request Response Log</span>
+              <span>HTTP 201 CREATED</span>
+            </div>
+            <pre id="demoJsonOutput">
+{
+  "status": "success",
+  "endpoint": "/notes",
+  "method": "POST",
+  "jwt_claims": {
+    "sub": "user_id_4029",
+    "role": "authenticated_user",
+    "exp": 1785000000
+  },
+  "payload": {
+    "id": 104,
+    "title": "Project Alpha Architecture Notes",
+    "content_hash": "a8f9c1...[ENCRYPTED AT REST]",
+    "user_id": 4029,
+    "created_at": "2026-07-26T02:53:39Z"
+  }
+}
+            </pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Creator Section -->
+    <section class="section-block" id="about">
+      <div class="about-card fade-scroll">
+        <div class="about-avatar-container">
+          <div class="about-avatar-ring">APB</div>
+        </div>
+        <div class="about-body">
+          <h3>About the Creator</h3>
+          <p>
+            Aditya Prasad Barik is an aspiring Machine Learning Engineer and backend developer.
+            Notes Vault was built to gain hands-on experience with Flask, REST APIs, PostgreSQL,
+            SQLAlchemy, JWT authentication, and application security.
+          </p>
+          <div class="about-links" id="contact">
+            <a href="https://github.com/Skit-025" target="_blank" rel="noopener" class="about-link-item">
+              <i class="fa-brands fa-github"></i> GitHub — Skit-025
+            </a>
+            <a href="mailto:codesheritage@gmail.com" class="about-link-item">
+              <i class="fa-solid fa-envelope"></i> codesheritage@gmail.com
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Band -->
+    <div class="cta-band fade-scroll">
+      <h2>Your notes deserve a vault, not a folder.</h2>
+      <p>Create a free account and start writing — every note encrypted, every session verified.</p>
+      <button class="btn btn-solid" onclick="openAuthModal('register')">
+        <i class="fa-solid fa-user-plus"></i> Create Free Account
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div>
+        Built by <a href="https://github.com/Skit-025" target="_blank" rel="noopener">Aditya Prasad Barik</a>
+      </div>
+      <div>
+        Notes Vault &middot; Flask &middot; PostgreSQL &middot; JWT &middot; SQLAlchemy
       </div>
     </footer>
 
   </div>
 
-  <!-- Notification Toast -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="px-4 py-3 rounded-xl bg-slate-900 border border-cyan-500/50 text-white text-xs font-mono shadow-2xl flex items-center gap-3">
-      <i id="toastIcon" class="fa-solid fa-circle-check text-cyan-400 text-base"></i>
-      <span id="toastMsg">Action completed</span>
+  <!-- AUTHENTICATION MODAL (SIGN IN / SIGN UP) -->
+  <div class="auth-modal-overlay" id="authModal">
+    <div class="auth-card">
+      <button class="modal-close-btn" onclick="closeAuthModal()" aria-label="Close Modal">&times;</button>
+
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Sign Up</button>
+        <button class="auth-tab-btn" id="tabOtpBtn" style="display:none;" onclick="switchAuthTab('otp')">Verify OTP</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" class="form-input" required placeholder="name@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-input" required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+        </div>
+        <button type="submit" class="btn btn-solid auth-submit-btn">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In to Vault
+        </button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label class="form-label" for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" class="form-input" required placeholder="name@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regPassword">Password</label>
+          <input type="password" id="regPassword" class="form-input" required placeholder="Choose a strong password">
+        </div>
+        <button type="submit" class="btn btn-solid auth-submit-btn">
+          <i class="fa-solid fa-user-plus"></i> Register Account
+        </button>
+      </form>
+
+      <!-- OTP FORM -->
+      <form id="otpForm" style="display:none;" onsubmit="handleVerifyOtp(event)">
+        <div class="form-group">
+          <label class="form-label" for="otpEmail">Registered Email</label>
+          <input type="email" id="otpEmail" class="form-input" required placeholder="name@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="otpCode">6-Digit OTP Code</label>
+          <input type="text" id="otpCode" class="form-input" required maxlength="6" placeholder="123456" style="letter-spacing: 0.3em; text-align: center; font-size: 18px;">
+        </div>
+        <button type="submit" class="btn btn-solid auth-submit-btn">
+          <i class="fa-solid fa-shield-check"></i> Verify OTP & Complete
+        </button>
+      </form>
+
+      <div class="auth-feedback" id="authFeedback"></div>
     </div>
   </div>
 
-  <!-- Preserved JavaScript Application Logic -->
-  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <!-- JAVASCRIPT ANIMATIONS & INTERACTION LOGIC -->
+  <script>
+    /* ==========================================================================
+       1. AMBIENT CANVAS MIST & FIREFLY PARTICLES
+       ========================================================================== */
+    const canvas = document.getElementById('mistCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Particles: Mist nodes & glowing firefly light specks
+    const particleCount = 60;
+    const particles = [];
+
+    for (let i = 0; i < particleCount; i++) {
+      const isFirefly = Math.random() > 0.6;
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: isFirefly ? (1.5 + Math.random() * 2.5) : (50 + Math.random() * 120),
+        vx: (Math.random() - 0.5) * (isFirefly ? 0.4 : 0.15),
+        vy: (Math.random() - 0.5) * (isFirefly ? 0.4 : 0.12),
+        alpha: isFirefly ? (0.3 + Math.random() * 0.5) : (0.02 + Math.random() * 0.05),
+        isFirefly: isFirefly,
+        pulseSpeed: 0.01 + Math.random() * 0.02
+      });
+    }
+
+    // Mouse position for subtle magnetic parallax
+    let mouseX = width / 2;
+    let mouseY = height / 2;
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function renderScene() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Light beams overlay
+      const beamGrad = ctx.createLinearGradient(width * 0.3, 0, width * 0.7, height);
+      beamGrad.addColorStop(0, 'rgba(78, 145, 105, 0.04)');
+      beamGrad.addColorStop(0.5, 'rgba(201, 167, 104, 0.02)');
+      beamGrad.addColorStop(1, 'rgba(6, 9, 7, 0)');
+      ctx.fillStyle = beamGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      particles.forEach(p => {
+        p.x += p.vx + (mouseX - width / 2) * 0.00005;
+        p.y += p.vy + (mouseY - height / 2) * 0.00005;
+
+        // Wrap edges
+        if (p.x < -p.radius) p.x = width + p.radius;
+        if (p.x > width + p.radius) p.x = -p.radius;
+        if (p.y < -p.radius) p.y = height + p.radius;
+        if (p.y > height + p.radius) p.y = -p.radius;
+
+        if (p.isFirefly) {
+          // Firefly glowing particle
+          p.alpha += Math.sin(Date.now() * p.pulseSpeed) * 0.005;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(237, 209, 152, ${Math.max(0.1, p.alpha)})`;
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = '#EDD198';
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else {
+          // Large soft emerald mist cloud
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
+          g.addColorStop(0, `rgba(78, 145, 105, ${p.alpha})`);
+          g.addColorStop(1, 'rgba(78, 145, 105, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      requestAnimationFrame(renderScene);
+    }
+    renderScene();
+
+    /* ==========================================================================
+       2. SCROLL & HEADER EFFECTS
+       ========================================================================== */
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 40) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // IntersectionObserver for scroll reveals
+    const observerOptions = { threshold: 0.15 };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.fade-scroll').forEach(el => observer.observe(el));
+
+    // Mobile nav toggle
+    const mobileToggle = document.getElementById('mobileToggle');
+    const navLinks = document.getElementById('navLinks');
+    mobileToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('mobile-open');
+    });
+
+    /* ==========================================================================
+       3. 3D EMBLEM TILT ON MOUSE MOVE
+       ========================================================================== */
+    const emblem = document.getElementById('treeEmblem');
+    if (emblem) {
+      window.addEventListener('mousemove', (e) => {
+        const rect = emblem.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const deltaX = (e.clientX - centerX) / (window.innerWidth / 2);
+        const deltaY = (e.clientY - centerY) / (window.innerHeight / 2);
+
+        emblem.style.transform = `rotateY(${deltaX * 12}deg) rotateX(${-deltaY * 12}deg)`;
+      });
+    }
+
+    /* ==========================================================================
+       4. INTERACTIVE VAULT DEMO SIMULATOR
+       ========================================================================== */
+    function simulateVaultLock() {
+      const title = document.getElementById('demoTitle').value || 'Untitled Note';
+      const content = document.getElementById('demoContent').value || '';
+      const output = document.getElementById('demoJsonOutput');
+
+      // Random fake encrypted hash
+      const hash = Array.from({length: 24}, () => Math.floor(Math.random()*16).toString(16)).join('');
+
+      output.textContent = JSON.stringify({
+        status: "success",
+        endpoint: "/notes",
+        method: "POST",
+        jwt_claims: {
+          sub: "user_id_" + Math.floor(1000 + Math.random()*9000),
+          role: "authenticated_user",
+          exp: Math.floor(Date.now() / 1000) + 3600
+        },
+        payload: {
+          id: Math.floor(100 + Math.random()*900),
+          title: title,
+          content_preview: content.substring(0, 30) + '...',
+          content_encrypted_at_rest: hash + "==",
+          isolation_status: "VERIFIED_ISOLATED"
+        }
+      }, null, 2);
+    }
+
+    /* ==========================================================================
+       5. AUTHENTICATION MODALS & FLASK API INTEGRATION
+       ========================================================================== */
+    function openAuthModal(mode = 'login') {
+      document.getElementById('authModal').classList.add('active');
+      switchAuthTab(mode);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('active');
+      clearFeedback();
+    }
+
+    function switchAuthTab(tab) {
+      clearFeedback();
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const otpForm = document.getElementById('otpForm');
+
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+      const tabOtpBtn = document.getElementById('tabOtpBtn');
+
+      tabLoginBtn.classList.remove('active');
+      tabRegisterBtn.classList.remove('active');
+      tabOtpBtn.classList.remove('active');
+
+      loginForm.style.display = 'none';
+      registerForm.style.display = 'none';
+      otpForm.style.display = 'none';
+
+      if (tab === 'login') {
+        loginForm.style.display = 'block';
+        tabLoginBtn.classList.add('active');
+      } else if (tab === 'register') {
+        registerForm.style.display = 'block';
+        tabRegisterBtn.classList.add('active');
+      } else if (tab === 'otp') {
+        otpForm.style.display = 'block';
+        tabOtpBtn.style.display = 'inline-block';
+        tabOtpBtn.classList.add('active');
+      }
+    }
+
+    function showFeedback(msg, isSuccess = false) {
+      const fb = document.getElementById('authFeedback');
+      fb.textContent = msg;
+      fb.className = 'auth-feedback ' + (isSuccess ? 'success' : 'error');
+    }
+
+    function clearFeedback() {
+      const fb = document.getElementById('authFeedback');
+      fb.textContent = '';
+      fb.className = 'auth-feedback';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        showFeedback('Authenticating credentials...', true);
+        const res = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showFeedback('Login successful! Redirecting...', true);
+          if (data.access_token) {
+            localStorage.setItem('access_token', data.access_token);
+          }
+          setTimeout(() => {
+            window.location.href = '/dashboard';
+          }, 1000);
+        } else {
+          showFeedback(data.error || 'Login failed. Please check credentials.');
+          if (data.error && data.error.includes('verify your email')) {
+            document.getElementById('otpEmail').value = email;
+            setTimeout(() => switchAuthTab('otp'), 1200);
+          }
+        }
+      } catch (err) {
+        showFeedback('Server error connecting to authentication endpoint.');
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPassword').value;
+
+      try {
+        showFeedback('Creating account & sending OTP...', true);
+        const res = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showFeedback(data.message || 'OTP sent! Please check your email.', true);
+          document.getElementById('otpEmail').value = email;
+          setTimeout(() => switchAuthTab('otp'), 1500);
+        } else {
+          showFeedback(data.error || 'Registration failed.');
+        }
+      } catch (err) {
+        showFeedback('Server error connecting to registration endpoint.');
+      }
+    }
+
+    async function handleVerifyOtp(e) {
+      e.preventDefault();
+      const email = document.getElementById('otpEmail').value;
+      const otp = document.getElementById('otpCode').value;
+
+      try {
+        showFeedback('Verifying passcode...', true);
+        const res = await fetch('/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, otp })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showFeedback('Email verified! You can now sign in.', true);
+          setTimeout(() => switchAuthTab('login'), 1500);
+        } else {
+          showFeedback(data.error || 'OTP verification failed.');
+        }
+      } catch (err) {
+        showFeedback('Server error connecting to verification endpoint.');
+      }
+    }
+  </script>
 </body>
 </html>
