@@ -1,5 +1,10 @@
 let allNotesCache = [];
 
+function logout() {
+  localStorage.removeItem('access_token');
+  window.location.href = '/login';
+}
+
 const canopyColors = [
   { top: '#ec4899', border: '#be185d' }, // Pink
   { top: '#38bdf8', border: '#0284c7' }, // Cyan
@@ -48,14 +53,39 @@ function triggerAirDropAnimation() {
   setTimeout(() => dropEl.remove(), 1800);
 }
 
+function getAuthHeaders() {
+  const token = localStorage.getItem('access_token');
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': token ? `Bearer ${token}` : ''
+  };
+}
+
 function getNotes() {
-  fetch('/notes')
-    .then(res => res.json())
+  const token = localStorage.getItem('access_token');
+  if (!token) {
+    window.location.href = '/login';
+    return;
+  }
+
+  fetch('/notes', {
+    headers: {
+      'Authorization': `Bearer ${token}`
+    }
+  })
+    .then(res => {
+      if (res.status === 401) {
+        localStorage.removeItem('access_token');
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
+      return res.json();
+    })
     .then(data => {
       const emptyState = document.getElementById('emptyState');
       const noteCount = document.getElementById('noteCount');
 
-      if (data.Error || !Array.isArray(data) || data.length === 0) {
+      if (!Array.isArray(data) || data.length === 0) {
         allNotesCache = [];
         noteCount.textContent = '0 Notes';
         emptyState.classList.remove('hidden');
@@ -70,7 +100,9 @@ function getNotes() {
     })
     .catch(err => {
       console.error(err);
-      showToast('Failed to load notes', true);
+      if (err.message !== 'Unauthorized') {
+        showToast('Failed to load notes', true);
+      }
     });
 }
 
@@ -176,14 +208,26 @@ function createNote() {
   const content = contentInput.value.trim();
   if (!title || !content) return;
 
+  const token = localStorage.getItem('access_token');
+  if (!token) {
+    showToast('Please sign in first', true);
+    setTimeout(() => window.location.href = '/login', 1000);
+    return;
+  }
+
   triggerAirDropAnimation();
 
   fetch('/notes', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuthHeaders(),
     body: JSON.stringify({ title, content })
   })
-  .then(res => res.json())
+  .then(res => {
+    if (!res.ok) {
+      return res.json().then(err => { throw new Error(err.error || 'Failed to create note'); });
+    }
+    return res.json();
+  })
   .then(() => {
     titleInput.value = '';
     contentInput.value = '';
@@ -192,7 +236,7 @@ function createNote() {
   })
   .catch(err => {
     console.error(err);
-    showToast('Failed to create note', true);
+    showToast(err.message || 'Failed to create note', true);
   });
 }
 
@@ -221,10 +265,15 @@ function updateNote() {
 
   fetch(`/notes/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuthHeaders(),
     body: JSON.stringify({ title, content })
   })
-  .then(res => res.json())
+  .then(res => {
+    if (!res.ok) {
+      return res.json().then(err => { throw new Error(err.error || 'Failed to update note'); });
+    }
+    return res.json();
+  })
   .then(() => {
     cancelUpdate();
     showToast('Note updated successfully!');
@@ -232,22 +281,30 @@ function updateNote() {
   })
   .catch(err => {
     console.error(err);
-    showToast('Failed to update note', true);
+    showToast(err.message || 'Failed to update note', true);
   });
 }
 
 function deleteNote(id) {
   if (!confirm('Are you sure you want to delete this note?')) return;
 
-  fetch(`/notes/${id}`, { method: 'DELETE' })
-  .then(res => res.json())
+  fetch(`/notes/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders()
+  })
+  .then(res => {
+    if (!res.ok) {
+      return res.json().then(err => { throw new Error(err.error || 'Failed to delete note'); });
+    }
+    return res.json();
+  })
   .then(() => {
     showToast('Note deleted');
     getNotes();
   })
   .catch(err => {
     console.error(err);
-    showToast('Failed to delete note', true);
+    showToast(err.message || 'Failed to delete note', true);
   });
 }
 

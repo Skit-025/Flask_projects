@@ -27,6 +27,11 @@ jwt.init_app(app)
 def welcome():
     return render_template('index.html')
 
+@app.route('/dashboard')
+@app.route('/dashboard.html')
+def dashboard():
+    return render_template('dashboard.html')
+
 # 1. READ ALL NOTES
 @app.route('/notes', methods=['GET'])
 @jwt_required()
@@ -49,7 +54,7 @@ def get_note_by_id(id):
     note = Note.query.filter_by(
         id=id,
         user_id=current_user_id
-    ).fist()
+    ).first()
     if not note:
         return jsonify({"error": "Note not found"}), 404
     return jsonify(note.to_dict()), 200
@@ -113,7 +118,7 @@ def update_note(id):
 @jwt_required()
 def delete_note(id):
     current_user_id=int(get_jwt_identity())
-    note = Note.quer.filter_by(
+    note = Note.query.filter_by(
         id=id,
         user_id=current_user_id
     ).first()
@@ -133,7 +138,7 @@ if __name__ == '__main__':
     with app.app_context():
         db.create_all()
         
-    is_debug = os.environ.get("FLASK_DEBUG", "True").lower() == "true"
+    is_debug = os.environ.get("FLASK_DEBUG", "False").lower() == "true"
     app.run(
         debug=is_debug,
         host="0.0.0.0",

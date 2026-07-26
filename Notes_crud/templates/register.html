@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Account — Notes Vault</title>
+  <meta name="description" content="Register a new secure account on Notes Vault.">
+  <meta name="theme-color" content="#060907">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    :root {
+      --void: #020402;
+      --near-black: #06100A;
+      --deep-green: #0E1712;
+      --panel-bg: rgba(10, 20, 14, 0.85);
+      --panel-border: rgba(201, 167, 104, 0.3);
+      --emerald: #1F4430;
+      --emerald-bright: #3E7855;
+      --gold: #C9A768;
+      --gold-bright: #EDD198;
+      --gold-dark: #8F6E3B;
+      --text: #F2F2F0;
+      --text-dim: #A3B3A9;
+      --text-muted: #6B7C72;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --font-display: 'Cinzel', serif;
+      --font-serif: 'Cormorant Garamond', serif;
+      --font-sans: 'Inter', sans-serif;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--void);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+      padding: 20px;
+    }
+
+    /* Ambient mist canvas */
+    #mistCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse 130% 95% at 50% 35%, transparent 25%, rgba(2, 5, 3, 0.92) 100%);
+    }
+
+    /* Auth Container Card */
+    .auth-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      padding: 40px 36px;
+      box-shadow: 
+        0 24px 60px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(237, 209, 152, 0.25),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+      animation: cardAppear 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes cardAppear {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .brand-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--emerald) 0%, var(--near-black) 100%);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-bright);
+      font-size: 24px;
+      box-shadow: 0 0 20px rgba(201, 167, 104, 0.3);
+    }
+
+    .auth-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .auth-subtitle {
+      font-size: 14px;
+      color: var(--text-dim);
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold-bright);
+      margin-bottom: 8px;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+      transition: color 0.3s;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 14px 14px 42px;
+      background: rgba(4, 10, 6, 0.7);
+      border: 1px solid rgba(201, 167, 104, 0.25);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      font-size: 15px;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .form-input:focus {
+      border-color: var(--gold);
+      background: rgba(8, 18, 12, 0.9);
+      box-shadow: 0 0 15px rgba(201, 167, 104, 0.25);
+    }
+
+    .form-input:focus + .input-icon {
+      color: var(--gold-bright);
+    }
+
+    /* Button Group */
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    /* 3D Primary Button */
+    .btn-3d {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #2A5A3D 0%, #153422 100%);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-md);
+      color: var(--gold-bright);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 
+        0 6px 0 #0C1E14,
+        0 12px 20px rgba(0, 0, 0, 0.6);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-3d:hover {
+      background: linear-gradient(135deg, #35704C 0%, #1B422B 100%);
+      box-shadow: 
+        0 4px 0 #0C1E14,
+        0 8px 15px rgba(0, 0, 0, 0.6);
+      transform: translateY(2px);
+    }
+
+    .btn-3d:active {
+      box-shadow: 
+        0 0 0 #0C1E14,
+        0 2px 5px rgba(0, 0, 0, 0.8);
+      transform: translateY(6px);
+    }
+
+    /* Send OTP Secondary Button */
+    .btn-otp {
+      width: 100%;
+      padding: 13px;
+      background: rgba(201, 167, 104, 0.1);
+      border: 1px stroke var(--gold);
+      border: 1px solid rgba(201, 167, 104, 0.4);
+      border-radius: var(--radius-md);
+      color: var(--gold-bright);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-otp:hover {
+      background: rgba(201, 167, 104, 0.22);
+      border-color: var(--gold);
+    }
+
+    /* Feedback Alert */
+    .auth-feedback {
+      margin-top: 20px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .auth-feedback.error {
+      display: block;
+      background: rgba(90, 20, 20, 0.6);
+      border: 1px solid rgba(220, 80, 80, 0.4);
+      color: #FFB3B3;
+    }
+
+    .auth-feedback.success {
+      display: block;
+      background: rgba(20, 70, 40, 0.6);
+      border: 1px solid rgba(80, 200, 120, 0.4);
+      color: #B3FFCF;
+    }
+
+    .action-btn-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #C9A768 0%, #8F6E3B 100%);
+      color: #060907;
+      font-weight: 700;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Footer links */
+    .auth-footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-dim);
+      border-top: 1px solid rgba(201, 167, 104, 0.15);
+      padding-top: 20px;
+    }
+
+    .auth-footer a {
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .auth-footer a:hover {
+      text-decoration: underline;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Mist Canvas -->
+  <canvas id="mistCanvas"></canvas>
+  <div class="bg-vignette"></div>
+
+  <!-- Main Auth Card -->
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="brand-icon">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <h1 class="auth-title">Register Account</h1>
+      <p class="auth-subtitle">Create your encrypted vault & verify email</p>
+    </div>
+
+    <form id="registerForm" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label class="form-label" for="regEmail">Email Address</label>
+        <div class="input-wrapper">
+          <input type="email" id="regEmail" class="form-input" required placeholder="name@example.com">
+          <i class="fa-solid fa-envelope input-icon"></i>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regPassword">Master Password</label>
+        <div class="input-wrapper">
+          <input type="password" id="regPassword" class="form-input" required placeholder="••••••••••••">
+          <i class="fa-solid fa-lock input-icon"></i>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="btn-3d" id="submitBtn">
+          <i class="fa-solid fa-paper-plane"></i> Register & Send OTP
+        </button>
+
+        <button type="button" class="btn-otp" onclick="handleSendOtp(event)">
+          <i class="fa-solid fa-paper-plane"></i> Send OTP Only
+        </button>
+      </div>
+    </form>
+
+    <div class="auth-feedback" id="authFeedback"></div>
+
+    <div class="auth-footer">
+      <p>Already registered? <a href="/login">Sign In Here</a></p>
+      <p style="margin-top: 6px;">Have an OTP ready? <a href="/verify-otp">Verify OTP</a></p>
+      <p style="margin-top: 8px;"><a href="/"><i class="fa-solid fa-arrow-left"></i> Back to Landing Page</a></p>
+    </div>
+  </div>
+
+  <script>
+    /* Ambient Canvas */
+    const canvas = document.getElementById('mistCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const particles = Array.from({length: 45}, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: Math.random() > 0.5 ? 1.5 + Math.random() * 2 : 40 + Math.random() * 80,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      alpha: Math.random() * 0.4,
+      isFirefly: Math.random() > 0.5
+    }));
+
+    function anim() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = width; if (p.x > width) p.x = 0;
+        if (p.y < 0) p.y = height; if (p.y > height) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.isFirefly ? `rgba(237, 209, 152, ${p.alpha})` : `rgba(31, 68, 48, ${p.alpha * 0.15})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(anim);
+    }
+    anim();
+
+    /* Feedback Helpers */
+    const fb = document.getElementById('authFeedback');
+    function showFeedback(msg, isSuccess = false, actionHtml = '') {
+      fb.innerHTML = msg + (actionHtml ? '<br>' + actionHtml : '');
+      fb.className = 'auth-feedback ' + (isSuccess ? 'success' : 'error');
+    }
+
+    /* Separate Send OTP Button Handler */
+    async function handleSendOtp(e) {
+      if (e) e.preventDefault();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value.trim();
+
+      if (!email || !password) {
+        showFeedback('Please fill in both Email and Password to request an OTP.');
+        return;
+      }
+
+      showFeedback('Sending verification OTP email...', true);
+
+      try {
+        const res = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showFeedback(data.message || 'OTP dispatched! Redirecting to OTP Verification...', true);
+          setTimeout(() => {
+            window.location.href = `/verify-otp?email=${encodeURIComponent(email)}`;
+          }, 1200);
+        } else {
+          showFeedback(data.error || 'Failed to dispatch OTP.');
+        }
+      } catch (err) {
+        showFeedback('Server error connecting to registration endpoint.');
+      }
+    }
+
+    /* Form Submit Registration Handler */
+    async function handleRegister(e) {
+      e.preventDefault();
+      await handleSendOtp();
+    }
+  </script>
+</body>
+</html>

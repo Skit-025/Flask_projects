@@ -3,6 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- AUTH GUARD: runs synchronously before any CSS/body renders -->
+  <!-- Unauthenticated users are redirected before anything is painted -->
+  <script>
+    (function () {
+      if (!localStorage.getItem('access_token')) {
+        window.location.replace('/login');
+      }
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="https://img.magnific.com/free-vector/bird-colorful-gradient-design-vector_343694-2506.jpg?semt=ais_hybrid&w=740&q=80" />
   <title>Notes Vault</title>
   
@@ -49,6 +59,9 @@
         <a href="#notesSection" class="px-3.5 py-1.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-xs font-mono text-purple-200 hover:bg-purple-500/30 transition-colors">
           <i class="fa-solid fa-arrow-down mr-1"></i> Scroll to Notes
         </a>
+        <button onclick="logout()" class="px-3.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-xs font-mono text-rose-300 hover:bg-rose-500/40 hover:text-rose-100 transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
       </div>
     </header>
 

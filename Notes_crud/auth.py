@@ -1,7 +1,7 @@
 import random
 from datetime import datetime, timedelta
 from flask_jwt_extended import create_access_token,jwt_required,get_jwt_identity
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, render_template
 from werkzeug.security import generate_password_hash
 from werkzeug.security import check_password_hash
 
@@ -14,8 +14,11 @@ auth = Blueprint("auth", __name__)
 OTP_EXPIRY_MINUTES = 1
 
 
-@auth.route("/register", methods=["POST"])
+@auth.route("/register", methods=["GET", "POST"])
+@auth.route("/register.html", methods=["GET"])
 def register():
+    if request.method == "GET":
+        return render_template("register.html")
     try:
         data = request.get_json(silent=True)
 
@@ -123,8 +126,12 @@ If you did not create this account, please ignore this email.
         }), 500
 
 
-@auth.route("/verify-otp", methods=["POST"])
+@auth.route("/verify-otp", methods=["GET", "POST"])
+@auth.route("/verify_otp.html", methods=["GET"])
+@auth.route("/verify-otp.html", methods=["GET"])
 def verify_otp():
+    if request.method == "GET":
+        return render_template("verify_otp.html")
     try:
         data = request.get_json(silent=True)
 
@@ -185,8 +192,11 @@ def verify_otp():
             "error": "Internal Server Error"
         }), 500
 
-@auth.route("/login",methods=["POST"])
+@auth.route("/login", methods=["GET", "POST"])
+@auth.route("/login.html", methods=["GET"])
 def login():
+    if request.method == "GET":
+        return render_template("login.html")
     try:
         data=request.get_json(silent=True)
 
