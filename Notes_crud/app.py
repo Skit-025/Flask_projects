@@ -23,6 +23,12 @@ db.init_app(app)
 mail.init_app(app)
 jwt.init_app(app)
 
+@app.after_request
+def add_cache_control_headers(response):
+    if request.path.startswith('/static/'):
+        response.headers['Cache-Control'] = 'public, max-age=31536000'
+    return response
+
 @app.route('/')
 def welcome():
     return render_template('index.html')
@@ -138,8 +144,9 @@ if __name__ == '__main__':
     with app.app_context():
         db.create_all()
         
-    is_debug = os.environ.get("FLASK_DEBUG", "True").lower() == "true"
+    is_debug = os.environ.get("FLASK_DEBUG", "False").lower() == "true"
     app.run(
+        threaded=True,
         debug=is_debug,
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 5000))
