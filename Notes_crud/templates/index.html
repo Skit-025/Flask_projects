@@ -126,7 +126,12 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.60;
+      opacity: 0.90;
+      transform: translateZ(0);
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      filter: none;
     }
 
     .bg-vignette {
@@ -134,17 +139,11 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(ellipse 130% 95% at 50% 35%, transparent 28%, rgba(2, 5, 3, 0.88) 100%);
+      background: radial-gradient(ellipse 140% 100% at 50% 40%, transparent 50%, rgba(2, 5, 3, 0.45) 100%);
     }
 
     .bg-grain {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      opacity: 0.04;
-      mix-blend-mode: overlay;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      display: none;
     }
 
     .content-wrapper {
@@ -383,19 +382,28 @@
       max-width: 1400px;
       margin: 0 auto;
       gap: 60px;
+      position: relative;
     }
 
     .hero-content {
       flex: 1.1;
       max-width: 660px;
+      position: relative;
+      z-index: 2;
     }
 
     .hero-graphics {
-      flex: 0.9;
+      position: absolute;
+      right: calc((100vw - 100%) / -2 - 250px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(520px, 90vw);
+      height: min(520px, 90vw);
+      perspective: 1000px;
+      z-index: 2;
       display: flex;
       justify-content: center;
       align-items: center;
-      perspective: 1000px;
     }
 
     /* Hero Load Stagger Reveals */
@@ -526,6 +534,11 @@
       width: 100%;
       height: 100%;
       filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8));
+    }
+
+    .emblem-svg-container image {
+      object-fit: contain;
+      object-position: left top;
     }
 
     /* ==========================================================================
@@ -1037,6 +1050,15 @@
         padding: 120px 24px 60px;
         text-align: center;
       }
+      .hero-graphics {
+        position: relative;
+        right: -130px;
+        top: auto;
+        transform: none;
+        margin: 20px auto 0;
+        width: 340px;
+        height: 340px;
+      }
       .eyebrow-tag { margin-left: auto; margin-right: auto; }
       .hero-ctas { justify-content: center; }
       .tech-badges-row { justify-content: center; }
@@ -1050,7 +1072,7 @@
 
   <!-- Ambient Looping Background Video Scene -->
   <div class="bg-scene">
-    <video autoplay muted loop playsinline>
+    <video autoplay muted loop playsinline preload="auto">
         <source src="{{ url_for('static', filename='videos/landing.mp4') }}" type="video/mp4">
         Your browser does not support the video tag.
     </video>
@@ -1125,14 +1147,13 @@
         </div>
       </div>
 
-      <!-- Hero 3D Emblem Graphic (Celtic Tree of Life Medallion with Lock) -->
+      <!-- Hero 3D Emblem Graphic (Golden Semicircle Ring with person.png) -->
       <div class="hero-graphics hero-reveal" style="animation-delay: 0.45s;">
         <div class="emblem-wrapper" id="treeEmblem">
           <div class="emblem-aura"></div>
           <div class="emblem-svg-container">
             <svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg" style="will-change:transform;">
               <defs>
-
                 <!-- Gold shimmer gradient -->
                 <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stop-color="#FFFBE8"/>
@@ -1149,53 +1170,6 @@
                   <stop offset="100%" stop-color="#A07030"/>
                 </linearGradient>
 
-                <!-- Medallion stone field - deep carved stone look -->
-                <radialGradient id="stoneField" cx="42%" cy="38%" r="62%">
-                  <stop offset="0%" stop-color="#1A3D28"/>
-                  <stop offset="30%" stop-color="#0E2018"/>
-                  <stop offset="65%" stop-color="#080F0A"/>
-                  <stop offset="100%" stop-color="#030704"/>
-                </radialGradient>
-
-                <!-- Twisted trunk: left-lit bark -->
-                <linearGradient id="barkL" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#3A1E08"/>
-                  <stop offset="30%" stop-color="#7A4E1E"/>
-                  <stop offset="55%" stop-color="#C4A05A"/>
-                  <stop offset="80%" stop-color="#7A4E1E"/>
-                  <stop offset="100%" stop-color="#3A1E08"/>
-                </linearGradient>
-
-                <!-- Twisted trunk highlight vein -->
-                <linearGradient id="barkHi" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="rgba(255,240,180,0)"/>
-                  <stop offset="50%" stop-color="rgba(255,240,180,0.55)"/>
-                  <stop offset="100%" stop-color="rgba(255,240,180,0)"/>
-                </linearGradient>
-
-                <!-- Branch bark matching trunk -->
-                <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#4A2A0E"/>
-                  <stop offset="30%" stop-color="#8B5E2A"/>
-                  <stop offset="55%" stop-color="#C9A768"/>
-                  <stop offset="80%" stop-color="#8B5E2A"/>
-                  <stop offset="100%" stop-color="#4A2A0E"/>
-                </linearGradient>
-
-                <!-- Leaf gradient: DARK carved forest green (carved stone patina) -->
-                <radialGradient id="leafGrad" cx="30%" cy="20%" r="70%">
-                  <stop offset="0%" stop-color="#2E7A4A"/>
-                  <stop offset="35%" stop-color="#1A5232"/>
-                  <stop offset="75%" stop-color="#0D2E1C"/>
-                  <stop offset="100%" stop-color="#061008"/>
-                </radialGradient>
-
-                <!-- Leaf dark underside -->
-                <radialGradient id="leafDark" cx="55%" cy="65%" r="55%">
-                  <stop offset="0%" stop-color="#163D22"/>
-                  <stop offset="100%" stop-color="#030A05"/>
-                </radialGradient>
-
                 <!-- Bronze/gold carved outer bezel -->
                 <linearGradient id="bronzeRim" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stop-color="#1E1006"/>
@@ -1205,46 +1179,27 @@
                   <stop offset="100%" stop-color="#120A03"/>
                 </linearGradient>
 
-                <!-- Root gradient fading to dark -->
-                <linearGradient id="rootGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                  <stop offset="0%" stop-color="#C9A768"/>
-                  <stop offset="60%" stop-color="#8A5A20"/>
-                  <stop offset="100%" stop-color="#3A2008"/>
-                </linearGradient>
+                <!-- Medallion stone field background -->
+                <radialGradient id="stoneField" cx="42%" cy="38%" r="62%">
+                  <stop offset="0%" stop-color="#1A3D28"/>
+                  <stop offset="30%" stop-color="#0E2018"/>
+                  <stop offset="65%" stop-color="#080F0A"/>
+                  <stop offset="100%" stop-color="#030704"/>
+                </radialGradient>
 
-                <!-- Ambient glow around foliage clusters -->
-                <filter id="leafGlow" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
-                  <feGaussianBlur stdDeviation="3" result="blur"/>
-                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-
-                <!-- Subtle glow on branches -->
-                <filter id="goldGlow" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
-                  <feGaussianBlur stdDeviation="2" result="blur"/>
-                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-
-                <!-- 3D depth filter for padlock -->
-                <filter id="lockDepth" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
-                  <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.85"/>
-                  <feDropShadow dx="0" dy="-1" stdDeviation="2" flood-color="#EDD198" flood-opacity="0.25"/>
-                </filter>
-
+                <!-- Ring clip path for person image -->
+                <clipPath id="personRingClip">
+                  <circle cx="250" cy="250" r="212"/>
+                </clipPath>
               </defs>
 
-              <!-- ============================================================
-                   OUTER FRAME: Celtic carved stone bezel ring
-                   ============================================================ -->
-              <!-- Outermost raised-edge ring -->
+              <!-- Outermost raised-edge golden ring -->
               <circle cx="250" cy="250" r="244" fill="url(#bronzeRim)"/>
-              <!-- Top bevel sheen -->
-              <circle cx="250" cy="250" r="238" fill="none" stroke="rgba(255,250,220,0.45)" stroke-width="1.2"/>
-              <!-- Inner shadow groove -->
+              <circle cx="250" cy="250" r="238" fill="none" stroke="rgba(255,250,220,0.6)" stroke-width="2"/>
               <circle cx="250" cy="250" r="232" fill="none" stroke="rgba(0,0,0,0.6)" stroke-width="2"/>
 
-              <!-- Celtic filigree pattern band: repeating arc segments -->
-              <g fill="none" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.75">
-                <!-- 16 evenly spaced arc petals on the border ring -->
+              <!-- Celtic filigree pattern band -->
+              <g fill="none" stroke="url(#goldGrad)" stroke-width="1.8" opacity="0.85">
                 <path d="M250 20 Q268 35 250 50 Q232 35 250 20"/>
                 <path d="M250 480 Q268 465 250 450 Q232 465 250 480"/>
                 <path d="M20 250 Q35 232 50 250 Q35 268 20 250"/>
@@ -1253,464 +1208,23 @@
                 <path d="M421 79 Q406 88 412 105 Q428 96 421 79"/>
                 <path d="M79 421 Q94 412 88 395 Q72 404 79 421"/>
                 <path d="M421 421 Q406 412 412 395 Q428 404 421 421"/>
-                <!-- Tiny dots at corners -->
                 <circle cx="250" cy="22" r="3.5" fill="url(#goldHi)" stroke="none"/>
                 <circle cx="250" cy="478" r="3.5" fill="url(#goldHi)" stroke="none"/>
                 <circle cx="22" cy="250" r="3.5" fill="url(#goldHi)" stroke="none"/>
                 <circle cx="478" cy="250" r="3.5" fill="url(#goldHi)" stroke="none"/>
-                <circle cx="83" cy="83" r="3" fill="url(#goldHi)" stroke="none"/>
-                <circle cx="417" cy="83" r="3" fill="url(#goldHi)" stroke="none"/>
-                <circle cx="417" cy="417" r="3" fill="url(#goldHi)" stroke="none"/>
-                <circle cx="83" cy="417" r="3" fill="url(#goldHi)" stroke="none"/>
               </g>
 
-              <!-- Inner ring separator -->
-              <circle cx="250" cy="250" r="222" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-dasharray="6 4" opacity="0.65"/>
+              <circle cx="250" cy="250" r="222" fill="none" stroke="url(#goldGrad)" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.75"/>
 
-              <!-- ============================================================
-                   MEDALLION STONE FIELD
-                   ============================================================ -->
+              <!-- Stone field background inside the ring -->
               <circle cx="250" cy="250" r="212" fill="url(#stoneField)"/>
-              <!-- Inner bevel ring highlight -->
-              <circle cx="250" cy="250" r="212" fill="none" stroke="url(#goldGrad)" stroke-width="3.5"/>
-              <circle cx="250" cy="250" r="206" fill="none" stroke="rgba(255,250,210,0.18)" stroke-width="1"/>
 
-            </svg>
+              <!-- Person Image minimized & shifted flush to the extreme left curve inside the golden ring -->
+              <image href="{{ url_for('static', filename='img/person.png') }}" x="20" y="60" width="340" height="340" preserveAspectRatio="xMinYMin meet" clip-path="url(#personRingClip)"/>
 
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-
-              <!-- GREEN CENTER VEIN (the vivid green spiral stripe from reference) -->
-              <path d="M248 405 C244 360 245 305 247 268 C248 255 249 247 250 243
-                       C251 247 252 255 253 268 C255 305 256 360 252 405 Z"
-                fill="#1A5C30" opacity="0.9"/>
-              <path d="M249.5 405 C248 362 249 310 250 268" stroke="#3A8C4A" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
-
-              <!-- STRAND A: far-left outer bark -->
-              <path d="M230 405 C223 355 226 298 232 262 C234 250 238 242 244 238
-                       C246 242 247 250 248 262 C252 300 252 358 248 405 Z"
-                fill="#3A1E08"/>
-              <!-- A surface highlight -->
-              <path d="M233 400 C228 355 230 305 235 265" stroke="rgba(200,160,60,0.3)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-
-              <!-- STRAND B: left-centre (gold-lit face) -->
-              <path d="M234 405 C228 355 231 300 236 264 C238 252 241 243 245 239
-                       C247 243 248.5 252 249.5 264 C253 302 255 358 251 405 Z"
-                fill="url(#barkL)"/>
-              <!-- B highlight vein -->
-              <path d="M238 402 C235 355 237 308 240 270" stroke="rgba(255,240,170,0.5)" stroke-width="2" fill="none" stroke-linecap="round"/>
-
-              <!-- STRAND C: right-centre (gold, crosses over B) -->
-              <path d="M241 405 C237 362 240 315 244 278 C246 265 248 255 250.5 248
-                       C253 255 255.5 265 257 278 C261 315 263 362 259 405 Z"
-                fill="url(#trunkGrad)" opacity="0.95"/>
-              <!-- C highlight vein -->
-              <path d="M254 402 C257 358 256 310 253 274" stroke="rgba(255,238,160,0.5)" stroke-width="2" fill="none" stroke-linecap="round"/>
-
-              <!-- STRAND D: far-right outer bark -->
-              <path d="M252 405 C248 360 251 308 255 272 C257 258 260 248 266 242
-                       C270 248 272 258 274 272 C278 308 278 360 270 405 Z"
-                fill="#4A2812" opacity="0.85"/>
-              <!-- D surface highlight -->
-              <path d="M268 400 C271 355 270 308 266 272" stroke="rgba(200,160,60,0.3)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-
-              <!-- Cross-over weave groove lines -->
-              <path d="M244 360 C245 345 247 330 248 318" stroke="#060200" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8"/>
-              <path d="M244 310 C245 295 247 278 248 265" stroke="#060200" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
-
-              <!-- Central gold shine -->
-              <path d="M251 402 C251 358 251 308 251 264" stroke="rgba(255,248,190,0.25)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-
-              <!-- Bark crack texture -->
-              <path d="M237 372 C236 363 238 353 237 343" stroke="#1A0804" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
-              <path d="M262 360 C263 350 261 340 263 330" stroke="#1A0804" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
-              <path d="M235 328 C234 318 236 308 235 298" stroke="#1A0804" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
-              <path d="M264 316 C265 306 263 296 265 286" stroke="#1A0804" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
-              <path d="M237 286 C236 276 238 266 237 256" stroke="#1A0804" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
-
-              <!-- ============================================================
-                   MAJOR BOUGHS — thick, sweeping, 3-pass (shadow+bark+sheen)
-                   ============================================================ -->
-              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-
-                <!-- == LOWER BOUGHS (L/R wide dramatic sweep) == -->
-
-                <!-- Shadow pass L1 -->
-                <path d="M248 295 C232 278 200 262 168 245 C140 230 112 210 88 188"
-                  stroke="#1E0A04" stroke-width="14" opacity="0.55"/>
-                <!-- Bark pass L1 -->
-                <path d="M248 295 C232 278 200 262 168 245 C140 230 112 210 88 188"
-                  stroke="url(#barkL)" stroke-width="11"/>
-                <!-- Mid-tone pass L1 -->
-                <path d="M248 295 C232 278 200 262 168 245 C140 230 112 210 88 188"
-                  stroke="#C9A768" stroke-width="6" opacity="0.55"/>
-                <!-- Sheen pass L1 -->
-                <path d="M248 295 C232 278 200 262 168 245 C140 230 112 210 88 188"
-                  stroke="#FFFDE8" stroke-width="1.8" opacity="0.28"/>
-
-                <!-- Shadow pass R1 -->
-                <path d="M252 295 C268 278 300 262 332 245 C360 230 388 210 412 188"
-                  stroke="#1E0A04" stroke-width="14" opacity="0.55"/>
-                <!-- Bark pass R1 -->
-                <path d="M252 295 C268 278 300 262 332 245 C360 230 388 210 412 188"
-                  stroke="url(#trunkGrad)" stroke-width="11"/>
-                <!-- Mid-tone pass R1 -->
-                <path d="M252 295 C268 278 300 262 332 245 C360 230 388 210 412 188"
-                  stroke="#C9A768" stroke-width="6" opacity="0.55"/>
-                <!-- Sheen pass R1 -->
-                <path d="M252 295 C268 278 300 262 332 245 C360 230 388 210 412 188"
-                  stroke="#FFFDE8" stroke-width="1.8" opacity="0.28"/>
-
-                <!-- == MID BOUGHS == -->
-
-                <!-- L2: curving left-upward arch (banyan characteristic droop then rise) -->
-                <path d="M249 272 C233 255 205 235 184 210 C164 186 158 158 165 125"
-                  stroke="#1A0804" stroke-width="11" opacity="0.5"/>
-                <path d="M249 272 C233 255 205 235 184 210 C164 186 158 158 165 125"
-                  stroke="url(#barkL)" stroke-width="8.5"/>
-                <path d="M249 272 C233 255 205 235 184 210 C164 186 158 158 165 125"
-                  stroke="#C4A05A" stroke-width="4" opacity="0.5"/>
-
-                <!-- R2 -->
-                <path d="M251 272 C267 255 295 235 316 210 C336 186 342 158 335 125"
-                  stroke="#1A0804" stroke-width="11" opacity="0.5"/>
-                <path d="M251 272 C267 255 295 235 316 210 C336 186 342 158 335 125"
-                  stroke="url(#trunkGrad)" stroke-width="8.5"/>
-                <path d="M251 272 C267 255 295 235 316 210 C336 186 342 158 335 125"
-                  stroke="#C4A05A" stroke-width="4" opacity="0.5"/>
-
-                <!-- == UPPER BOUGHS == -->
-
-                <!-- L3 -->
-                <path d="M249 260 C236 238 216 215 202 188 C188 162 188 134 198 105"
-                  stroke="#1A0804" stroke-width="8" opacity="0.5"/>
-                <path d="M249 260 C236 238 216 215 202 188 C188 162 188 134 198 105"
-                  stroke="url(#barkL)" stroke-width="6"/>
-                <path d="M249 260 C236 238 216 215 202 188 C188 162 188 134 198 105"
-                  stroke="#C9A768" stroke-width="2.8" opacity="0.5"/>
-
-                <!-- R3 -->
-                <path d="M251 260 C264 238 284 215 298 188 C312 162 312 134 302 105"
-                  stroke="#1A0804" stroke-width="8" opacity="0.5"/>
-                <path d="M251 260 C264 238 284 215 298 188 C312 162 312 134 302 105"
-                  stroke="url(#trunkGrad)" stroke-width="6"/>
-                <path d="M251 260 C264 238 284 215 298 188 C312 162 312 134 302 105"
-                  stroke="#C9A768" stroke-width="2.8" opacity="0.5"/>
-
-                <!-- C: central spine crown -->
-                <path d="M250 262 C249 235 249 205 250 175 C251 148 250 118 250 88"
-                  stroke="#1A0804" stroke-width="7" opacity="0.5"/>
-                <path d="M250 262 C249 235 249 205 250 175 C251 148 250 118 250 88"
-                  stroke="url(#trunkGrad)" stroke-width="5.5"/>
-                <path d="M250 262 C249 235 249 205 250 175 C251 148 250 118 250 88"
-                  stroke="#E8C888" stroke-width="2" opacity="0.45"/>
-
-                <!-- == SECONDARY / TERTIARY BRANCHES == -->
-
-                <!-- L1 offshoots -->
-                <path d="M142 218 C128 202 112 182 105 158" stroke="url(#barkL)" stroke-width="5.5"/>
-                <path d="M142 218 C128 202 112 182 105 158" stroke="#C9A768" stroke-width="2.5" opacity="0.5"/>
-                <path d="M112 196 C98 178 86 158 90 132" stroke="url(#barkL)" stroke-width="4"/>
-                <path d="M96 172 C82 152 76 130 84 108" stroke="url(#barkL)" stroke-width="2.8"/>
-
-                <!-- R1 offshoots -->
-                <path d="M358 218 C372 202 388 182 395 158" stroke="url(#trunkGrad)" stroke-width="5.5"/>
-                <path d="M358 218 C372 202 388 182 395 158" stroke="#C9A768" stroke-width="2.5" opacity="0.5"/>
-                <path d="M388 196 C402 178 414 158 410 132" stroke="url(#trunkGrad)" stroke-width="4"/>
-                <path d="M404 172 C418 152 424 130 416 108" stroke="url(#trunkGrad)" stroke-width="2.8"/>
-
-                <!-- L2 sub-twigs -->
-                <path d="M172 135 C158 120 148 100 152 78" stroke="url(#barkL)" stroke-width="3"/>
-                <path d="M172 135 C162 116 164 97 172 78" stroke="url(#barkL)" stroke-width="2.2"/>
-                <path d="M155 112 C140 97 136 78 144 60" stroke="url(#barkL)" stroke-width="2"/>
-
-                <!-- R2 sub-twigs -->
-                <path d="M328 135 C342 120 352 100 348 78" stroke="url(#trunkGrad)" stroke-width="3"/>
-                <path d="M328 135 C338 116 336 97 328 78" stroke="url(#trunkGrad)" stroke-width="2.2"/>
-                <path d="M345 112 C360 97 364 78 356 60" stroke="url(#trunkGrad)" stroke-width="2"/>
-
-                <!-- L3 fine twigs -->
-                <path d="M200 112 C190 96 186 78 192 60" stroke="url(#barkL)" stroke-width="2.2"/>
-                <path d="M200 112 C194 95 198 77 206 62" stroke="url(#barkL)" stroke-width="1.8"/>
-                <path d="M198 105 C186 90 180 70 186 52" stroke="url(#barkL)" stroke-width="1.6"/>
-
-                <!-- R3 fine twigs -->
-                <path d="M300 112 C310 96 314 78 308 60" stroke="url(#trunkGrad)" stroke-width="2.2"/>
-                <path d="M300 112 C306 95 302 77 294 62" stroke="url(#trunkGrad)" stroke-width="1.8"/>
-                <path d="M302 105 C314 90 320 70 314 52" stroke="url(#trunkGrad)" stroke-width="1.6"/>
-
-                <!-- Crown top fine spray -->
-                <path d="M250 90 C242 76 238 60 242 44" stroke="url(#trunkGrad)" stroke-width="2"/>
-                <path d="M250 90 C258 76 262 60 258 44" stroke="url(#trunkGrad)" stroke-width="2"/>
-                <path d="M250 90 C250 74 250 58 250 42" stroke="url(#trunkGrad)" stroke-width="2.2"/>
-                <path d="M250 90 C234 74 228 56 232 40" stroke="url(#trunkGrad)" stroke-width="1.8"/>
-                <path d="M250 90 C266 74 272 56 268 40" stroke="url(#trunkGrad)" stroke-width="1.8"/>
-
-              </g>      </g>
-
-
-
-              <!-- ============================================================
-                   ROOT NETWORK AT BASE
-                   ============================================================ -->
-              <g fill="none" stroke-linecap="round">
-                <!-- Main left root -->
-                <path d="M247 395 C228 406 200 418 170 415 C145 412 122 396 102 380"
-                  stroke="url(#barkL)" stroke-width="7"/>
-                <path d="M247 395 C228 406 200 418 170 415 C145 412 122 396 102 380"
-                  stroke="#C9A768" stroke-width="3" opacity="0.45"/>
-                <!-- Main right root -->
-                <path d="M253 395 C272 406 300 418 330 415 C355 412 378 396 398 380"
-                  stroke="url(#trunkGrad)" stroke-width="7"/>
-                <path d="M253 395 C272 406 300 418 330 415 C355 412 378 396 398 380"
-                  stroke="#C9A768" stroke-width="3" opacity="0.45"/>
-                <!-- Secondary left root -->
-                <path d="M245 402 C222 416 188 428 155 424 C128 420 105 405 88 388"
-                  stroke="url(#rootGrad)" stroke-width="5"/>
-                <!-- Secondary right root -->
-                <path d="M255 402 C278 416 312 428 345 424 C372 420 395 405 412 388"
-                  stroke="url(#rootGrad)" stroke-width="5"/>
-                <!-- Fine surface roots L -->
-                <path d="M240 408 C218 420 195 428 170 424" stroke="url(#rootGrad)" stroke-width="3"/>
-                <path d="M235 414 C210 425 185 430 158 426" stroke="url(#rootGrad)" stroke-width="2"/>
-                <path d="M228 420 C202 430 176 433 148 428" stroke="url(#rootGrad)" stroke-width="1.5"/>
-                <!-- Fine surface roots R -->
-                <path d="M260 408 C282 420 305 428 330 424" stroke="url(#rootGrad)" stroke-width="3"/>
-                <path d="M265 414 C290 425 315 430 342 426" stroke="url(#rootGrad)" stroke-width="2"/>
-                <path d="M272 420 C298 430 324 433 352 428" stroke="url(#rootGrad)" stroke-width="1.5"/>
-              </g>
-
-              <!-- ============================================================
-                   FOLIAGE: ZERO-GAP DENSE LEAF MASS — covers every branch
-                   Strategy: large dark-base blob → layered lit ellipses → highlights
-                   ============================================================ -->
-              <g filter="url(#leafGlow)">
-
-                <!-- ═══ CROWN APEX — top canopy blob ═══ -->
-                <ellipse cx="250" cy="50" rx="38" ry="48" fill="url(#leafDark)" opacity="0.85"/>
-                <ellipse cx="250" cy="44" rx="30" ry="38" fill="url(#leafGrad)" stroke="url(#goldGrad)" stroke-width="0.8"/>
-                <ellipse cx="232" cy="50" rx="20" ry="26" fill="url(#leafGrad)" transform="rotate(-18 232 50)"/>
-                <ellipse cx="268" cy="50" rx="20" ry="26" fill="url(#leafGrad)" transform="rotate(18 268 50)"/>
-                <ellipse cx="248" cy="34" rx="16" ry="20" fill="#1A4A2A" opacity="0.9" transform="rotate(-8 248 34)"/>
-                <ellipse cx="254" cy="30" rx="13" ry="17" fill="#0F3020" opacity="0.85" transform="rotate(6 254 30)"/>
-                <ellipse cx="240" cy="36" rx="11" ry="14" fill="#1A4A2A" opacity="0.8" transform="rotate(-28 240 36)"/>
-                <ellipse cx="260" cy="36" rx="11" ry="14" fill="#1A4A2A" opacity="0.8" transform="rotate(28 260 36)"/>
-                <ellipse cx="250" cy="26" rx="10" ry="13" fill="#0A2015" opacity="0.75"/>
-                <line x1="250" y1="38" x2="250" y2="22" stroke="#3A7A50" stroke-width="1" opacity="0.55"/>
-                <line x1="244" y1="40" x2="235" y2="28" stroke="#3A7A50" stroke-width="0.8" opacity="0.4"/>
-                <line x1="256" y1="40" x2="265" y2="28" stroke="#3A7A50" stroke-width="0.8" opacity="0.4"/>
-
-                <!-- ═══ L3 UPPER — fills twig tips fully ═══ -->
-                <ellipse cx="194" cy="62" rx="30" ry="38" fill="url(#leafDark)" opacity="0.8" transform="rotate(-30 194 62)"/>
-                <ellipse cx="192" cy="56" rx="24" ry="30" fill="url(#leafGrad)" stroke="url(#goldGrad)" stroke-width="0.8" transform="rotate(-30 192 56)"/>
-                <ellipse cx="178" cy="68" rx="17" ry="22" fill="url(#leafGrad)" transform="rotate(-52 178 68)"/>
-                <ellipse cx="207" cy="52" rx="16" ry="20" fill="url(#leafGrad)" transform="rotate(-14 207 52)"/>
-                <ellipse cx="174" cy="52" rx="13" ry="17" fill="#1A4A2A" opacity="0.85" transform="rotate(-65 174 52)"/>
-                <ellipse cx="190" cy="42" rx="12" ry="15" fill="#0F3020" opacity="0.8" transform="rotate(-38 190 42)"/>
-                <ellipse cx="205" cy="42" rx="10" ry="13" fill="#1A4A2A" opacity="0.75" transform="rotate(-20 205 42)"/>
-                <ellipse cx="168" cy="60" rx="10" ry="13" fill="url(#leafGrad)" opacity="0.8" transform="rotate(-72 168 60)"/>
-                <ellipse cx="182" cy="44" rx="9" ry="12" fill="#0A2015" opacity="0.7" transform="rotate(-42 182 44)"/>
-                <line x1="192" y1="56" x2="180" y2="40" stroke="#3A7A50" stroke-width="0.9" opacity="0.45"/>
-
-                <!-- ═══ R3 UPPER — mirror of L3 ═══ -->
-                <ellipse cx="306" cy="62" rx="30" ry="38" fill="url(#leafDark)" opacity="0.8" transform="rotate(30 306 62)"/>
-                <ellipse cx="308" cy="56" rx="24" ry="30" fill="url(#leafGrad)" stroke="url(#goldGrad)" stroke-width="0.8" transform="rotate(30 308 56)"/>
-                <ellipse cx="322" cy="68" rx="17" ry="22" fill="url(#leafGrad)" transform="rotate(52 322 68)"/>
-                <ellipse cx="293" cy="52" rx="16" ry="20" fill="url(#leafGrad)" transform="rotate(14 293 52)"/>
-                <ellipse cx="326" cy="52" rx="13" ry="17" fill="#1A4A2A" opacity="0.85" transform="rotate(65 326 52)"/>
-                <ellipse cx="310" cy="42" rx="12" ry="15" fill="#0F3020" opacity="0.8" transform="rotate(38 310 42)"/>
-                <ellipse cx="295" cy="42" rx="10" ry="13" fill="#1A4A2A" opacity="0.75" transform="rotate(20 295 42)"/>
-                <ellipse cx="332" cy="60" rx="10" ry="13" fill="url(#leafGrad)" opacity="0.8" transform="rotate(72 332 60)"/>
-                <ellipse cx="318" cy="44" rx="9" ry="12" fill="#0A2015" opacity="0.7" transform="rotate(42 318 44)"/>
-                <line x1="308" y1="56" x2="320" y2="40" stroke="#3A7A50" stroke-width="0.9" opacity="0.45"/>
-
-                <!-- ═══ L2 MID — large dense mass ═══ -->
-                <ellipse cx="155" cy="108" rx="36" ry="46" fill="url(#leafDark)" opacity="0.8" transform="rotate(-46 155 108)"/>
-                <ellipse cx="153" cy="102" rx="28" ry="36" fill="url(#leafGrad)" stroke="url(#goldGrad)" stroke-width="0.9" transform="rotate(-46 153 102)"/>
-                <ellipse cx="136" cy="116" rx="20" ry="26" fill="url(#leafGrad)" transform="rotate(-66 136 116)"/>
-                <ellipse cx="170" cy="94" rx="18" ry="23" fill="url(#leafGrad)" transform="rotate(-28 170 94)"/>
-                <ellipse cx="126" cy="104" rx="14" ry="18" fill="#1A4A2A" opacity="0.85" transform="rotate(-78 126 104)"/>
-                <ellipse cx="144" cy="88" rx="13" ry="16" fill="#0F3020" opacity="0.8" transform="rotate(-55 144 88)"/>
-                <ellipse cx="163" cy="80" rx="12" ry="15" fill="url(#leafGrad)" opacity="0.9" transform="rotate(-34 163 80)"/>
-                <ellipse cx="140" cy="100" rx="11" ry="14" fill="url(#leafGrad)" transform="rotate(-70 140 100)"/>
-                <ellipse cx="158" cy="86" rx="10" ry="12" fill="#1A4A2A" opacity="0.85" transform="rotate(-48 158 86)"/>
-                <ellipse cx="174" cy="78" rx="9" ry="11" fill="url(#leafGrad)" opacity="0.85" transform="rotate(-25 174 78)"/>
-                <ellipse cx="128" cy="118" rx="9" ry="11" fill="#0A2015" opacity="0.7" transform="rotate(-80 128 118)"/>
-                <line x1="153" y1="102" x2="138" y2="84" stroke="#3A7A50" stroke-width="0.9" opacity="0.45"/>
-
-                <!-- ═══ R2 MID — mirror of L2 ═══ -->
-                <ellipse cx="345" cy="108" rx="36" ry="46" fill="url(#leafDark)" opacity="0.8" transform="rotate(46 345 108)"/>
-                <ellipse cx="347" cy="102" rx="28" ry="36" fill="url(#leafGrad)" stroke="url(#goldGrad)" stroke-width="0.9" transform="rotate(46 347 102)"/>
-                <ellipse cx="364" cy="116" rx="20" ry="26" fill="url(#leafGrad)" transform="rotate(66 364 116)"/>
-                <ellipse cx="330" cy="94" rx="18" ry="23" fill="url(#leafGrad)" transform="rotate(28 330 94)"/>
-                <ellipse cx="374" cy="104" rx="14" ry="18" fill="#1A4A2A" opacity="0.85" transform="rotate(78 374 104)"/>
-                <ellipse cx="356" cy="88" rx="13" ry="16" fill="#0F3020" opacity="0.8" transform="rotate(55 356 88)"/>
-                <ellipse cx="337" cy="80" rx="12" ry="15" fill="url(#leafGrad)" opacity="0.9" transform="rotate(34 337 80)"/>
-                <ellipse cx="360" cy="100" rx="11" ry="14" fill="url(#leafGrad)" transform="rotate(70 360 100)"/>
-                <ellipse cx="342" cy="86" rx="10" ry="12" fill="#1A4A2A" opacity="0.85" transform="rotate(48 342 86)"/>
-                <ellipse cx="326" cy="78" rx="9" ry="11" fill="url(#leafGrad)" opacity="0.85" transform="rotate(25 326 78)"/>
-                <ellipse cx="372" cy="118" rx="9" ry="11" fill="#0A2015" opacity="0.7" transform="rotate(80 372 118)"/>
-                <line x1="347" y1="102" x2="362" y2="84" stroke="#3A7A50" stroke-width="0.9" opacity="0.45"/>
-
-                <!-- ═══ L1 LOWER BOUGH — biggest blob ═══ -->
-                <ellipse cx="88" cy="180" rx="44" ry="56" fill="url(#leafDark)" opacity="0.75" transform="rotate(-58 88 180)"/>
-                <ellipse cx="86" cy="172" rx="34" ry="44" fill="url(#leafGrad)" stroke="url(#goldGrad)" stroke-width="1" transform="rotate(-58 86 172)"/>
-                <ellipse cx="64" cy="186" rx="24" ry="30" fill="url(#leafGrad)" transform="rotate(-76 64 186)"/>
-                <ellipse cx="108" cy="162" rx="22" ry="28" fill="url(#leafGrad)" transform="rotate(-40 108 162)"/>
-                <ellipse cx="58" cy="170" rx="16" ry="20" fill="#1A4A2A" opacity="0.85" transform="rotate(-84 58 170)"/>
-                <ellipse cx="78" cy="156" rx="15" ry="19" fill="#0F3020" opacity="0.85" transform="rotate(-60 78 156)"/>
-                <ellipse cx="65" cy="196" rx="14" ry="17" fill="url(#leafGrad)" opacity="0.9" transform="rotate(-85 65 196)"/>
-                <ellipse cx="96" cy="150" rx="13" ry="16" fill="url(#leafGrad)" opacity="0.9" transform="rotate(-44 96 150)"/>
-                <ellipse cx="110" cy="178" rx="12" ry="14" fill="#1A4A2A" opacity="0.8" transform="rotate(-35 110 178)"/>
-                <ellipse cx="74" cy="200" rx="11" ry="13" fill="url(#leafGrad)" opacity="0.85" transform="rotate(-80 74 200)"/>
-                <ellipse cx="55" cy="182" rx="11" ry="13" fill="url(#leafGrad)" opacity="0.8" transform="rotate(-88 55 182)"/>
-                <ellipse cx="96" cy="140" rx="10" ry="12" fill="#0A2015" opacity="0.75" transform="rotate(-50 96 140)"/>
-                <ellipse cx="68" cy="210" rx="9" ry="11" fill="#1A4A2A" opacity="0.75" transform="rotate(-82 68 210)"/>
-                <line x1="86" y1="172" x2="70" y2="152" stroke="#3A7A50" stroke-width="1" opacity="0.45"/>
-
-                <!-- ═══ R1 LOWER BOUGH — mirror of L1 ═══ -->
-                <ellipse cx="412" cy="180" rx="44" ry="56" fill="url(#leafDark)" opacity="0.75" transform="rotate(58 412 180)"/>
-                <ellipse cx="414" cy="172" rx="34" ry="44" fill="url(#leafGrad)" stroke="url(#goldGrad)" stroke-width="1" transform="rotate(58 414 172)"/>
-                <ellipse cx="436" cy="186" rx="24" ry="30" fill="url(#leafGrad)" transform="rotate(76 436 186)"/>
-                <ellipse cx="392" cy="162" rx="22" ry="28" fill="url(#leafGrad)" transform="rotate(40 392 162)"/>
-                <ellipse cx="442" cy="170" rx="16" ry="20" fill="#1A4A2A" opacity="0.85" transform="rotate(84 442 170)"/>
-                <ellipse cx="422" cy="156" rx="15" ry="19" fill="#0F3020" opacity="0.85" transform="rotate(60 422 156)"/>
-                <ellipse cx="435" cy="196" rx="14" ry="17" fill="url(#leafGrad)" opacity="0.9" transform="rotate(85 435 196)"/>
-                <ellipse cx="404" cy="150" rx="13" ry="16" fill="url(#leafGrad)" opacity="0.9" transform="rotate(44 404 150)"/>
-                <ellipse cx="390" cy="178" rx="12" ry="14" fill="#1A4A2A" opacity="0.8" transform="rotate(35 390 178)"/>
-                <ellipse cx="426" cy="200" rx="11" ry="13" fill="url(#leafGrad)" opacity="0.85" transform="rotate(80 426 200)"/>
-                <ellipse cx="445" cy="182" rx="11" ry="13" fill="url(#leafGrad)" opacity="0.8" transform="rotate(88 445 182)"/>
-                <ellipse cx="404" cy="140" rx="10" ry="12" fill="#0A2015" opacity="0.75" transform="rotate(50 404 140)"/>
-                <ellipse cx="432" cy="210" rx="9" ry="11" fill="#1A4A2A" opacity="0.75" transform="rotate(82 432 210)"/>
-                <line x1="414" y1="172" x2="430" y2="152" stroke="#3A7A50" stroke-width="1" opacity="0.45"/>
-
-                <!-- ═══ L1 SECONDARY (sub-bough L) ═══ -->
-                <ellipse cx="104" cy="142" rx="22" ry="28" fill="url(#leafDark)" opacity="0.75" transform="rotate(-68 104 142)"/>
-                <ellipse cx="104" cy="138" rx="17" ry="22" fill="url(#leafGrad)" stroke="url(#goldGrad)" stroke-width="0.8" transform="rotate(-68 104 138)"/>
-                <ellipse cx="90" cy="128" rx="13" ry="17" fill="url(#leafGrad)" transform="rotate(-80 90 128)"/>
-                <ellipse cx="88" cy="108" rx="12" ry="15" fill="#1A4A2A" opacity="0.85" transform="rotate(-82 88 108)"/>
-                <ellipse cx="82" cy="124" rx="10" ry="13" fill="url(#leafGrad)" opacity="0.85" transform="rotate(-78 82 124)"/>
-                <ellipse cx="92" cy="102" rx="9" ry="11" fill="#0F3020" opacity="0.85" transform="rotate(-76 92 102)"/>
-                <ellipse cx="78" cy="110" rx="8" ry="10" fill="url(#leafGrad)" opacity="0.8" transform="rotate(-84 78 110)"/>
-
-                <!-- ═══ R1 SECONDARY (sub-bough R) ═══ -->
-                <ellipse cx="396" cy="142" rx="22" ry="28" fill="url(#leafDark)" opacity="0.75" transform="rotate(68 396 142)"/>
-                <ellipse cx="396" cy="138" rx="17" ry="22" fill="url(#leafGrad)" stroke="url(#goldGrad)" stroke-width="0.8" transform="rotate(68 396 138)"/>
-                <ellipse cx="410" cy="128" rx="13" ry="17" fill="url(#leafGrad)" transform="rotate(80 410 128)"/>
-                <ellipse cx="412" cy="108" rx="12" ry="15" fill="#1A4A2A" opacity="0.85" transform="rotate(82 412 108)"/>
-                <ellipse cx="418" cy="124" rx="10" ry="13" fill="url(#leafGrad)" opacity="0.85" transform="rotate(78 418 124)"/>
-                <ellipse cx="408" cy="102" rx="9" ry="11" fill="#0F3020" opacity="0.85" transform="rotate(76 408 102)"/>
-                <ellipse cx="422" cy="110" rx="8" ry="10" fill="url(#leafGrad)" opacity="0.8" transform="rotate(84 422 110)"/>
-
-                <!-- ═══ L2 EXTRA SPRIGS (twig tips) ═══ -->
-                <ellipse cx="148" cy="74" rx="18" ry="24" fill="url(#leafDark)" opacity="0.75" transform="rotate(-55 148 74)"/>
-                <ellipse cx="148" cy="70" rx="14" ry="18" fill="url(#leafGrad)" stroke="url(#goldGrad)" stroke-width="0.7" transform="rotate(-55 148 70)"/>
-                <ellipse cx="136" cy="60" rx="11" ry="14" fill="#1A4A2A" opacity="0.85" transform="rotate(-68 136 60)"/>
-                <ellipse cx="140" cy="54" rx="9" ry="11" fill="url(#leafGrad)" opacity="0.85" transform="rotate(-62 140 54)"/>
-                <ellipse cx="130" cy="66" rx="8" ry="10" fill="#0F3020" opacity="0.8" transform="rotate(-76 130 66)"/>
-
-                <!-- ═══ R2 EXTRA SPRIGS ═══ -->
-                <ellipse cx="352" cy="74" rx="18" ry="24" fill="url(#leafDark)" opacity="0.75" transform="rotate(55 352 74)"/>
-                <ellipse cx="352" cy="70" rx="14" ry="18" fill="url(#leafGrad)" stroke="url(#goldGrad)" stroke-width="0.7" transform="rotate(55 352 70)"/>
-                <ellipse cx="364" cy="60" rx="11" ry="14" fill="#1A4A2A" opacity="0.85" transform="rotate(68 364 60)"/>
-                <ellipse cx="360" cy="54" rx="9" ry="11" fill="url(#leafGrad)" opacity="0.85" transform="rotate(62 360 54)"/>
-                <ellipse cx="370" cy="66" rx="8" ry="10" fill="#0F3020" opacity="0.8" transform="rotate(76 370 66)"/>
-
-                <!-- ═══ MID BRANCH FILL — close to trunk on L3/R3 ═══ -->
-                <ellipse cx="210" cy="158" rx="20" ry="26" fill="url(#leafDark)" opacity="0.7" transform="rotate(-48 210 158)"/>
-                <ellipse cx="210" cy="154" rx="16" ry="20" fill="url(#leafGrad)" opacity="0.8" transform="rotate(-48 210 154)"/>
-                <ellipse cx="198" cy="164" rx="12" ry="16" fill="#1A4A2A" opacity="0.85" transform="rotate(-62 198 164)"/>
-                <ellipse cx="218" cy="146" rx="11" ry="14" fill="url(#leafGrad)" opacity="0.9" transform="rotate(-35 218 146)"/>
-
-                <ellipse cx="290" cy="158" rx="20" ry="26" fill="url(#leafDark)" opacity="0.7" transform="rotate(48 290 158)"/>
-                <ellipse cx="290" cy="154" rx="16" ry="20" fill="url(#leafGrad)" opacity="0.8" transform="rotate(48 290 154)"/>
-                <ellipse cx="302" cy="164" rx="12" ry="16" fill="#1A4A2A" opacity="0.85" transform="rotate(62 302 164)"/>
-                <ellipse cx="282" cy="146" rx="11" ry="14" fill="url(#leafGrad)" opacity="0.9" transform="rotate(35 282 146)"/>
-
-                <!-- ═══ LOWER BOUGH MID-SECTION FILL (L/R between trunk and tip) ═══ -->
-                <ellipse cx="168" cy="240" rx="20" ry="14" fill="url(#leafDark)" opacity="0.6" transform="rotate(-28 168 240)"/>
-                <ellipse cx="168" cy="238" rx="16" ry="11" fill="url(#leafGrad)" opacity="0.7" transform="rotate(-28 168 238)"/>
-                <ellipse cx="158" cy="246" rx="12" ry="8" fill="#1A4A2A" opacity="0.75" transform="rotate(-38 158 246)"/>
-
-                <ellipse cx="332" cy="240" rx="20" ry="14" fill="url(#leafDark)" opacity="0.6" transform="rotate(28 332 240)"/>
-                <ellipse cx="332" cy="238" rx="16" ry="11" fill="url(#leafGrad)" opacity="0.7" transform="rotate(28 332 238)"/>
-                <ellipse cx="342" cy="246" rx="12" ry="8" fill="#1A4A2A" opacity="0.75" transform="rotate(38 342 246)"/>
-
-                <!-- ═══ DENSE CENTER CANOPY MASS — fills the empty center above trunk split ═══ -->
-                <!-- Massive central dark-green blob bridging left and right canopy -->
-                <ellipse cx="250" cy="140" rx="72" ry="88" fill="url(#leafDark)" opacity="0.65"/>
-                <ellipse cx="250" cy="132" rx="60" ry="74" fill="url(#leafGrad)" opacity="0.75"/>
-                <ellipse cx="222" cy="148" rx="46" ry="58" fill="url(#leafDark)" opacity="0.6" transform="rotate(-12 222 148)"/>
-                <ellipse cx="278" cy="148" rx="46" ry="58" fill="url(#leafDark)" opacity="0.6" transform="rotate(12 278 148)"/>
-                <ellipse cx="250" cy="120" rx="48" ry="60" fill="url(#leafGrad)" opacity="0.7"/>
-                <ellipse cx="230" cy="130" rx="36" ry="46" fill="#1A4A2A" opacity="0.75" transform="rotate(-18 230 130)"/>
-                <ellipse cx="270" cy="130" rx="36" ry="46" fill="#1A4A2A" opacity="0.75" transform="rotate(18 270 130)"/>
-                <ellipse cx="250" cy="108" rx="38" ry="48" fill="url(#leafGrad)" opacity="0.8"/>
-                <ellipse cx="235" cy="118" rx="28" ry="35" fill="#163D22" opacity="0.8" transform="rotate(-25 235 118)"/>
-                <ellipse cx="265" cy="118" rx="28" ry="35" fill="#163D22" opacity="0.8" transform="rotate(25 265 118)"/>
-                <ellipse cx="218" cy="106" rx="22" ry="28" fill="url(#leafGrad)" opacity="0.8" transform="rotate(-35 218 106)"/>
-                <ellipse cx="282" cy="106" rx="22" ry="28" fill="url(#leafGrad)" opacity="0.8" transform="rotate(35 282 106)"/>
-                <ellipse cx="250" cy="94" rx="28" ry="36" fill="url(#leafDark)" opacity="0.85"/>
-                <ellipse cx="238" cy="100" rx="20" ry="25" fill="#0F3020" opacity="0.85" transform="rotate(-15 238 100)"/>
-                <ellipse cx="262" cy="100" rx="20" ry="25" fill="#0F3020" opacity="0.85" transform="rotate(15 262 100)"/>
-                <ellipse cx="250" cy="85" rx="22" ry="28" fill="url(#leafGrad)" opacity="0.85"/>
-                <ellipse cx="240" cy="88" rx="16" ry="20" fill="#0A2015" opacity="0.8" transform="rotate(-22 240 88)"/>
-                <ellipse cx="260" cy="88" rx="16" ry="20" fill="#0A2015" opacity="0.8" transform="rotate(22 260 88)"/>
-                <!-- Center vein lines on center mass -->
-                <line x1="250" y1="130" x2="250" y2="95" stroke="#3A7A50" stroke-width="1.2" opacity="0.45"/>
-                <line x1="235" y1="125" x2="220" y2="105" stroke="#3A7A50" stroke-width="0.9" opacity="0.35"/>
-                <line x1="265" y1="125" x2="280" y2="105" stroke="#3A7A50" stroke-width="0.9" opacity="0.35"/>
-
-              </g>
-
-              <!-- ============================================================
-                   3D CARVED PADLOCK — ornate, heavy, with decorative plate
-                   ============================================================ -->
-              <g filter="url(#lockDepth)">
-                <!-- Outer decorative plate frame -->
-                <rect x="206" y="338" width="88" height="74" rx="11" fill="#030806"/>
-                <!-- Main lock body -->
-                <rect x="208" y="340" width="84" height="70" rx="10" fill="url(#stoneField)" stroke="url(#goldGrad)" stroke-width="3.5"/>
-                <!-- Top bevel highlight -->
-                <rect x="212" y="344" width="76" height="5" rx="3" fill="rgba(255,250,210,0.18)"/>
-                <!-- Bottom bevel shadow -->
-                <rect x="212" y="403" width="76" height="4" rx="2" fill="rgba(0,0,0,0.5)"/>
-                <!-- Left edge highlight -->
-                <rect x="212" y="344" width="4" height="62" rx="2" fill="rgba(255,245,200,0.12)"/>
-                <!-- Right edge shadow -->
-                <rect x="280" y="344" width="4" height="62" rx="2" fill="rgba(0,0,0,0.35)"/>
-                <!-- Decorative corner studs -->
-                <circle cx="218" cy="350" r="3.5" fill="url(#goldHi)" stroke="#5C3A10" stroke-width="1"/>
-                <circle cx="282" cy="350" r="3.5" fill="url(#goldHi)" stroke="#5C3A10" stroke-width="1"/>
-                <circle cx="218" cy="400" r="3.5" fill="url(#goldHi)" stroke="#5C3A10" stroke-width="1"/>
-                <circle cx="282" cy="400" r="3.5" fill="url(#goldHi)" stroke="#5C3A10" stroke-width="1"/>
-                <!-- Lock shackle outer shadow -->
-                <path d="M232 340 V318 C232 302 268 302 268 318 V340"
-                  stroke="#100605" stroke-width="8" fill="none" stroke-linecap="round"/>
-                <!-- Lock shackle body -->
-                <path d="M232 341 V320 C232 308 268 308 268 320 V341"
-                  stroke="url(#goldGrad)" stroke-width="6" fill="none" stroke-linecap="round"/>
-                <!-- Shackle inner bevel highlight -->
-                <path d="M236 341 V321 C236 312 248 310 250 310"
-                  stroke="rgba(255,248,200,0.55)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-                <!-- Shackle right shadow edge -->
-                <path d="M264 341 V320 C264 311 256 309 253 309"
-                  stroke="rgba(0,0,0,0.45)" stroke-width="2" fill="none" stroke-linecap="round"/>
-                <!-- Keyhole outer decorative ring -->
-                <circle cx="250" cy="368" r="14" fill="#020504" stroke="url(#goldGrad)" stroke-width="2.5"/>
-                <circle cx="250" cy="368" r="11" fill="url(#stoneField)" stroke="url(#goldHi)" stroke-width="1.5"/>
-                <!-- Keyhole gold boss center -->
-                <circle cx="250" cy="368" r="7.5" fill="url(#goldHi)"/>
-                <!-- Keyhole slot -->
-                <polygon points="246,369 254,369 257,390 243,390" fill="#030805"/>
-                <!-- Keyhole slot edge highlight -->
-                <line x1="250" y1="369" x2="250" y2="383" stroke="rgba(100,60,16,0.7)" stroke-width="1.2"/>
-              </g>
-
+              <!-- Inner golden highlight ring outline over image border -->
+              <circle cx="250" cy="250" r="212" fill="none" stroke="url(#goldGrad)" stroke-width="4.5"/>
+              <circle cx="250" cy="250" r="206" fill="none" stroke="rgba(255,250,210,0.3)" stroke-width="1.5"/>
             </svg>
           </div>
         </div>
