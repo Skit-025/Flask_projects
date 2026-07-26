@@ -6,6 +6,7 @@ load_dotenv()
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "fallback-dev-key-change-in-prod")
     MAX_CONTENT_LENGTH = 1 * 1024 * 1024
+    SEND_FILE_MAX_AGE_DEFAULT = 31536000  # 1 year in seconds for browser caching
     SQLALCHEMY_DATABASE_URI = (f"postgresql://postgres:{os.getenv('DB_PASSWORD')}@localhost:5432/notes_crud")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
