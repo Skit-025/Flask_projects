@@ -396,17 +396,18 @@
     }
 
     .hero-graphics {
-      position: absolute;
-      right: calc((100vw - 100%) / -2 - 250px);
-      top: 50%;
+      position: fixed;
+      right: -250px;
+      top: calc(50vh - 3cm);
       transform: translateY(-50%);
-      width: min(520px, 90vw);
-      height: min(520px, 90vw);
+      width: 500px;
+      height: 500px;
       perspective: 1000px;
-      z-index: 2;
+      z-index: 10;
       display: flex;
       justify-content: center;
       align-items: center;
+      pointer-events: none;
     }
 
     /* Hero Load Stagger Reveals */
@@ -1054,13 +1055,14 @@
         text-align: center;
       }
       .hero-graphics {
-        position: relative;
-        right: -130px;
-        top: auto;
-        transform: none;
-        margin: 20px auto 0;
+        position: fixed;
+        right: -170px;
+        top: calc(50vh - 3cm);
+        transform: translateY(-50%);
+        margin: 0;
         width: 340px;
         height: 340px;
+        opacity: 0.5;
       }
       .eyebrow-tag { margin-left: auto; margin-right: auto; }
       .hero-ctas { justify-content: center; }
@@ -1222,8 +1224,8 @@
               <!-- Stone field background inside the ring -->
               <circle cx="250" cy="250" r="212" fill="url(#stoneField)"/>
 
-              <!-- Person Image minimized & shifted flush to the extreme left curve inside the golden ring -->
-              <image href="{{ url_for('static', filename='img/person.png') }}" x="20" y="60" width="340" height="340" preserveAspectRatio="xMinYMin meet" clip-path="url(#personRingClip)"/>
+              <!-- Person Image enlarged & shifted right inside the golden semicircle medallion for optimal visibility -->
+              <image href="{{ url_for('static', filename='img/person.png') }}" x="40" y="0" width="490" height="490" preserveAspectRatio="xMinYMid meet" clip-path="url(#personRingClip)"/>
 
               <!-- Inner golden highlight ring outline over image border -->
               <circle cx="250" cy="250" r="212" fill="none" stroke="url(#goldGrad)" stroke-width="4.5"/>
