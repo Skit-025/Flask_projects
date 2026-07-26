@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Notes Vault — Secure Flask & PostgreSQL Note Management</title>
+  <link rel="icon" type="image/svg+xml" href="https://img.magnific.com/free-vector/bird-colorful-gradient-design-vector_343694-2506.jpg?semt=ais_hybrid&w=740&q=80" />
   <meta name="description" content="A secure, full-stack note management app built with Flask and PostgreSQL — featuring JWT authentication, OTP email verification, and complete user data isolation.">
   <meta name="author" content="Aditya Prasad Barik">
   <meta name="theme-color" content="#070B08">
@@ -13,13 +14,15 @@
   <meta property="og:description" content="Flask + PostgreSQL note management with JWT authentication and SMTP OTP email verification.">
   <meta property="og:type" content="website">
 
-  <!-- Google Fonts -->
+  <!-- Preconnect & Preload Critical Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Defer Non-Critical Font Awesome Icons CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 
   <style>
     /* ==========================================================================
@@ -1118,7 +1121,7 @@
           <i class="fa-solid fa-shield-halved"></i> Secure &middot; Encrypted &middot; Yours
         </div>
 
-        <h1 class="hero-title hero-reveal" style="animation-delay: 0.25s;">Notes Vault</h1>
+        <h1 class="hero-title">Notes Vault</h1>
 
         <div class="hero-sub hero-reveal" style="animation-delay: 0.4s;">
           Your Private Notes, Fortified by Modern Security
@@ -1590,32 +1593,44 @@
        2. SCROLL & HEADER EFFECTS
        ========================================================================== */
     const header = document.getElementById('header');
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 40) {
-        header.classList.add('scrolled');
-      } else {
-        header.classList.remove('scrolled');
-      }
-    });
-
-    // IntersectionObserver for scroll reveals
-    const observerOptions = { threshold: 0.15 };
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
+    if (header) {
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 40) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
         }
-      });
-    }, observerOptions);
+      }, { passive: true });
+    }
 
-    document.querySelectorAll('.fade-scroll').forEach(el => observer.observe(el));
+    // Defer IntersectionObserver setup to unblock main thread initial paint
+    const setupObservers = () => {
+      const observerOptions = { threshold: 0.15 };
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('.fade-scroll').forEach(el => observer.observe(el));
+    };
+
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(setupObservers);
+    } else {
+      setTimeout(setupObservers, 1);
+    }
 
     // Mobile nav toggle
     const mobileToggle = document.getElementById('mobileToggle');
     const navLinks = document.getElementById('navLinks');
-    mobileToggle.addEventListener('click', () => {
-      navLinks.classList.toggle('mobile-open');
-    });
+    if (mobileToggle && navLinks) {
+      mobileToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('mobile-open');
+      });
+    }
 
     /* ==========================================================================
        3. 3D EMBLEM TILT ON MOUSE MOVE — RAF throttled for buttery smoothness
@@ -1625,11 +1640,19 @@
       let tiltRAF = null;
       let targetRotX = 0, targetRotY = 0;
       let currentRotX = 0, currentRotY = 0;
+      let centerX = window.innerWidth / 2;
+      let centerY = window.innerHeight / 2;
+
+      function updateEmblemCenter() {
+        const rect = emblem.getBoundingClientRect();
+        centerX = rect.left + rect.width / 2;
+        centerY = rect.top + rect.height / 2;
+      }
+      updateEmblemCenter();
+      window.addEventListener('resize', updateEmblemCenter, { passive: true });
+      window.addEventListener('scroll', updateEmblemCenter, { passive: true });
 
       window.addEventListener('mousemove', (e) => {
-        const rect = emblem.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
         targetRotY = ((e.clientX - centerX) / (window.innerWidth / 2)) * 10;
         targetRotX = -((e.clientY - centerY) / (window.innerHeight / 2)) * 10;
         if (!tiltRAF) scheduleTilt();
@@ -1640,7 +1663,6 @@
           currentRotX += (targetRotX - currentRotX) * 0.1;
           currentRotY += (targetRotY - currentRotY) * 0.1;
           emblem.style.transform = `rotateY(${currentRotY.toFixed(3)}deg) rotateX(${currentRotX.toFixed(3)}deg)`;
-          // Keep running only if still moving
           if (Math.abs(targetRotX - currentRotX) > 0.01 || Math.abs(targetRotY - currentRotY) > 0.01) {
             tiltRAF = requestAnimationFrame(scheduleTilt);
           } else {
