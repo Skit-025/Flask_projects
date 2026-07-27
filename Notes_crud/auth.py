@@ -1,5 +1,5 @@
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta,timezone
 from flask_jwt_extended import create_access_token,jwt_required,get_jwt_identity
 from flask import Blueprint, request, jsonify, render_template
 from werkzeug.security import generate_password_hash
@@ -44,7 +44,7 @@ def register():
 
             # User exists but is NOT verified
             otp = f"{random.randint(100000, 999999)}"
-            otp_expiry = datetime.utcnow() + timedelta(minutes=OTP_EXPIRY_MINUTES)
+            otp_expiry = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=OTP_EXPIRY_MINUTES)
 
             existing_user.password_hash = generate_password_hash(password)
             existing_user.otp = otp
@@ -79,7 +79,7 @@ If you did not create this account, please ignore this email.
         hashed_password = generate_password_hash(password)
 
         otp = f"{random.randint(100000, 999999)}"
-        otp_expiry = datetime.utcnow() + timedelta(minutes=OTP_EXPIRY_MINUTES)
+        otp_expiry = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=OTP_EXPIRY_MINUTES)
 
         new_user = User(
             email=email,
@@ -170,7 +170,7 @@ def verify_otp():
                 "error": "Invalid OTP"
             }), 400
 
-        if datetime.utcnow() > user.otp_expiry:
+        if datetime.now(timezone.utc).replace(tzinfo=None) > user.otp_expiry:
             return jsonify({
                 "error": "OTP has expired"
             }), 400
@@ -232,6 +232,7 @@ def login():
             }
             }),200
     except Exception as e:
+        db.session.rollback()
         print(e)
         return jsonify({
             "error":"Internal Server Error"

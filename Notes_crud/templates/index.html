@@ -1224,8 +1224,8 @@
               <!-- Stone field background inside the ring -->
               <circle cx="250" cy="250" r="212" fill="url(#stoneField)"/>
 
-              <!-- Person Image enlarged & shifted right inside the golden semicircle medallion for optimal visibility -->
-              <image href="{{ url_for('static', filename='img/person.png') }}" x="40" y="0" width="490" height="490" preserveAspectRatio="xMinYMid meet" clip-path="url(#personRingClip)"/>
+              <!-- Person Image shifted left inside the golden semicircle medallion for maximum visibility on screen -->
+              <image href="{{ url_for('static', filename='img/person.png') }}" x="-70" y="10" width="480" height="480" preserveAspectRatio="xMinYMid meet" clip-path="url(#personRingClip)"/>
 
               <!-- Inner golden highlight ring outline over image border -->
               <circle cx="250" cy="250" r="212" fill="none" stroke="url(#goldGrad)" stroke-width="4.5"/>
