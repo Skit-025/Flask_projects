@@ -11,7 +11,7 @@ from models import User
 
 auth = Blueprint("auth", __name__)
 
-OTP_EXPIRY_MINUTES = 1
+OTP_EXPIRY_MINUTES = 2
 
 
 @auth.route("/register", methods=["GET", "POST"])

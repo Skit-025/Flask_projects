@@ -3,7 +3,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from flask_compress import Compress
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from extensions import db,mail,jwt
+from extensions import db,jwt
 from models import Note
 from auth import auth
 from aysnc_main import async_main
@@ -26,7 +26,6 @@ limiter = Limiter(
 )
 
 db.init_app(app)
-mail.init_app(app)
 jwt.init_app(app)
 
 
