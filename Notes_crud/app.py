@@ -7,6 +7,7 @@ from extensions import db,mail,jwt
 from models import Note
 from auth import auth
 from aysnc_main import async_main
+from datetime import datetime,timezone
 
 
 async def connectDB():
@@ -47,6 +48,14 @@ def add_cache_control_headers(response):
 @app.route('/')
 def welcome():
     return render_template('index.html')
+
+@app.rout('/health',methods=["GET"])
+def health():
+    return jsonify({
+        'Status':'Ok',
+        'health':'fine',
+        'timestamp':datetime.now(timezone.utc).isoformat()
+    }),200
 
 @app.route('/dashboard')
 @app.route('/dashboard.html')
