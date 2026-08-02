@@ -49,7 +49,7 @@ def add_cache_control_headers(response):
 def welcome():
     return render_template('index.html')
 
-@app.rout('/health',methods=["GET"])
+@app.route('/health',methods=["GET"])
 def health():
     return jsonify({
         'Status':'Ok',
