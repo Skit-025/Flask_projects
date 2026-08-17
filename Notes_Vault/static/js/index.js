@@ -237,29 +237,21 @@ function switchAuthTab(tab) {
   clearFeedback();
   const loginForm    = document.getElementById('loginForm');
   const registerForm = document.getElementById('registerForm');
-  const otpForm      = document.getElementById('otpForm');
   const tabLoginBtn  = document.getElementById('tabLoginBtn');
   const tabRegBtn    = document.getElementById('tabRegisterBtn');
-  const tabOtpBtn    = document.getElementById('tabOtpBtn');
 
-  tabLoginBtn.classList.remove('active');
-  tabRegBtn.classList.remove('active');
-  tabOtpBtn.classList.remove('active');
+  if (tabLoginBtn) tabLoginBtn.classList.remove('active');
+  if (tabRegBtn) tabRegBtn.classList.remove('active');
 
-  loginForm.style.display    = 'none';
-  registerForm.style.display = 'none';
-  otpForm.style.display      = 'none';
+  if (loginForm) loginForm.style.display = 'none';
+  if (registerForm) registerForm.style.display = 'none';
 
   if (tab === 'login') {
-    loginForm.style.display = 'block';
-    tabLoginBtn.classList.add('active');
+    if (loginForm) loginForm.style.display = 'block';
+    if (tabLoginBtn) tabLoginBtn.classList.add('active');
   } else if (tab === 'register') {
-    registerForm.style.display = 'block';
-    tabRegBtn.classList.add('active');
-  } else if (tab === 'otp') {
-    otpForm.style.display = 'block';
-    tabOtpBtn.style.display = 'inline-block';
-    tabOtpBtn.classList.add('active');
+    if (registerForm) registerForm.style.display = 'block';
+    if (tabRegBtn) tabRegBtn.classList.add('active');
   }
 }
 
@@ -277,15 +269,25 @@ function clearFeedback() {
 
 async function handleLogin(e) {
   e.preventDefault();
-  const email    = document.getElementById('loginEmail').value;
-  const password = document.getElementById('loginPassword').value;
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value.trim();
+
+  if (!username || !password) {
+    showFeedback('Please fill in both Username and Password.');
+    return;
+  }
+
+  if (!username.includes('@')) {
+    showFeedback("Username must contain '@'");
+    return;
+  }
 
   try {
     showFeedback('Authenticating credentials...', true);
     const res  = await fetch('/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ username, password })
     });
     const data = await res.json();
 
@@ -294,11 +296,7 @@ async function handleLogin(e) {
       if (data.access_token) localStorage.setItem('access_token', data.access_token);
       setTimeout(() => { window.location.href = '/dashboard'; }, 1000);
     } else {
-      showFeedback(data.error || 'Login failed. Please check credentials.');
-      if (data.error && data.error.includes('verify your email')) {
-        document.getElementById('otpEmail').value = email;
-        setTimeout(() => switchAuthTab('otp'), 1200);
-      }
+      showFeedback(data.error || 'Invalid username or password.');
     }
   } catch (err) {
     showFeedback('Server error connecting to authentication endpoint.');
@@ -307,51 +305,38 @@ async function handleLogin(e) {
 
 async function handleRegister(e) {
   e.preventDefault();
-  const email    = document.getElementById('regEmail').value;
-  const password = document.getElementById('regPassword').value;
+  const username = document.getElementById('regUsername').value.trim();
+  const password = document.getElementById('regPassword').value.trim();
+
+  if (!username || !password) {
+    showFeedback('Please fill in both Username and Password.');
+    return;
+  }
+
+  if (!username.includes('@')) {
+    showFeedback("Username must contain '@'");
+    return;
+  }
 
   try {
-    showFeedback('Creating account & sending OTP...', true);
+    showFeedback('Creating account...', true);
     const res  = await fetch('/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ username, password })
     });
     const data = await res.json();
 
     if (res.ok) {
-      showFeedback(data.message || 'OTP sent! Please check your email.', true);
-      document.getElementById('otpEmail').value = email;
-      setTimeout(() => switchAuthTab('otp'), 1500);
+      showFeedback('User registered successfully! Redirecting to dashboard...', true);
+      if (data.access_token) {
+        localStorage.setItem('access_token', data.access_token);
+      }
+      setTimeout(() => { window.location.href = '/dashboard'; }, 1000);
     } else {
       showFeedback(data.error || 'Registration failed.');
     }
   } catch (err) {
     showFeedback('Server error connecting to registration endpoint.');
-  }
-}
-
-async function handleVerifyOtp(e) {
-  e.preventDefault();
-  const email = document.getElementById('otpEmail').value;
-  const otp   = document.getElementById('otpCode').value;
-
-  try {
-    showFeedback('Verifying passcode...', true);
-    const res  = await fetch('/verify-otp', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, otp })
-    });
-    const data = await res.json();
-
-    if (res.ok) {
-      showFeedback('Email verified! You can now sign in.', true);
-      setTimeout(() => switchAuthTab('login'), 1500);
-    } else {
-      showFeedback(data.error || 'OTP verification failed.');
-    }
-  } catch (err) {
-    showFeedback('Server error connecting to verification endpoint.');
   }
 }

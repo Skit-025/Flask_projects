@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Notes Vault — Secure Flask & PostgreSQL Note Management</title>
   <link rel="icon" type="image/svg+xml" href="https://img.magnific.com/free-vector/bird-colorful-gradient-design-vector_343694-2506.jpg?semt=ais_hybrid&w=740&q=80" />
-  <meta name="description" content="A secure, full-stack note management app built with Flask and PostgreSQL — featuring JWT authentication, OTP email verification, and complete user data isolation.">
+  <meta name="description" content="A secure, full-stack note management app built with Flask and PostgreSQL — featuring JWT authentication, RESTful APIs, and complete user data isolation.">
   <meta name="author" content="Aditya Prasad Barik">
   <meta name="theme-color" content="#070B08">
 
   <!-- Open Graph / Social Meta Tags -->
   <meta property="og:title" content="Notes Vault — Fortified Private Notes">
-  <meta property="og:description" content="Flask + PostgreSQL note management with JWT authentication and SMTP OTP email verification.">
+  <meta property="og:description" content="Flask + PostgreSQL note management with JWT authentication and per-user data isolation.">
   <meta property="og:type" content="website">
 
   <!-- Preconnect & Preload Critical Fonts -->
@@ -1131,7 +1131,7 @@
 
         <p class="hero-description hero-reveal" style="animation-delay: 0.55s;">
           A secure, full-stack note management app built with Flask and PostgreSQL — featuring
-          JWT authentication, OTP email verification, and complete per-user data isolation across a RESTful CRUD system.
+          JWT authentication, RESTful APIs, and complete per-user data isolation across a RESTful CRUD system.
         </p>
 
         <div class="hero-ctas hero-reveal" style="animation-delay: 0.7s;">
@@ -1147,7 +1147,7 @@
           <div class="tech-pill"><span class="dot"></span> Python Flask</div>
           <div class="tech-pill"><span class="dot"></span> PostgreSQL</div>
           <div class="tech-pill"><span class="dot"></span> JWT Auth</div>
-          <div class="tech-pill"><span class="dot"></span> SMTP OTP</div>
+          <div class="tech-pill"><span class="dot"></span> RESTful APIs</div>
           <div class="tech-pill"><span class="dot"></span> SQLAlchemy ORM</div>
         </div>
       </div>
@@ -1192,7 +1192,7 @@
           </p>
         </div>
 
-        <!-- Feature 2: OTP Verification -->
+        <!-- Feature 2: Data Isolation -->
         <div class="feature-card fade-scroll" style="transition-delay: 0.15s;">
           <div class="feature-badge-wrap">
             <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1206,9 +1206,9 @@
               <path d="M58 30 Q72 15 78 12 Q70 28 62 38" stroke="#EDD198" stroke-width="2.5" fill="none"/>
             </svg>
           </div>
-          <h3>OTP Email Verification</h3>
+          <h3>Per-User Data Isolation</h3>
           <p>
-            SMTP-driven one-time passcodes confirm every user account before granting access to the private vault.
+            Strict record-level isolation ensures user notes remain strictly private to the authenticated account.
           </p>
         </div>
 
@@ -1362,14 +1362,13 @@
       <div class="auth-tabs">
         <button class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Sign In</button>
         <button class="auth-tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Sign Up</button>
-        <button class="auth-tab-btn" id="tabOtpBtn" style="display:none;" onclick="switchAuthTab('otp')">Verify OTP</button>
       </div>
 
       <!-- LOGIN FORM -->
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="form-group">
-          <label class="form-label" for="loginEmail">Email Address</label>
-          <input type="email" id="loginEmail" class="form-input" required placeholder="name@example.com">
+          <label class="form-label" for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" class="form-input" required placeholder="user@domain">
         </div>
         <div class="form-group">
           <label class="form-label" for="loginPassword">Password</label>
@@ -1383,8 +1382,8 @@
       <!-- REGISTER FORM -->
       <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
         <div class="form-group">
-          <label class="form-label" for="regEmail">Email Address</label>
-          <input type="email" id="regEmail" class="form-input" required placeholder="name@example.com">
+          <label class="form-label" for="regUsername">Username</label>
+          <input type="text" id="regUsername" class="form-input" required placeholder="user@domain">
         </div>
         <div class="form-group">
           <label class="form-label" for="regPassword">Password</label>
@@ -1392,21 +1391,6 @@
         </div>
         <button type="submit" class="btn btn-solid auth-submit-btn">
           <i class="fa-solid fa-user-plus"></i> Register Account
-        </button>
-      </form>
-
-      <!-- OTP FORM -->
-      <form id="otpForm" style="display:none;" onsubmit="handleVerifyOtp(event)">
-        <div class="form-group">
-          <label class="form-label" for="otpEmail">Registered Email</label>
-          <input type="email" id="otpEmail" class="form-input" required placeholder="name@example.com">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="otpCode">6-Digit OTP Code</label>
-          <input type="text" id="otpCode" class="form-input" required maxlength="6" placeholder="123456" style="letter-spacing: 0.3em; text-align: center; font-size: 18px;">
-        </div>
-        <button type="submit" class="btn btn-solid auth-submit-btn">
-          <i class="fa-solid fa-shield-check"></i> Verify OTP & Complete
         </button>
       </form>
 
@@ -1639,30 +1623,22 @@
       clearFeedback();
       const loginForm = document.getElementById('loginForm');
       const registerForm = document.getElementById('registerForm');
-      const otpForm = document.getElementById('otpForm');
 
       const tabLoginBtn = document.getElementById('tabLoginBtn');
       const tabRegisterBtn = document.getElementById('tabRegisterBtn');
-      const tabOtpBtn = document.getElementById('tabOtpBtn');
 
-      tabLoginBtn.classList.remove('active');
-      tabRegisterBtn.classList.remove('active');
-      tabOtpBtn.classList.remove('active');
+      if (tabLoginBtn) tabLoginBtn.classList.remove('active');
+      if (tabRegisterBtn) tabRegisterBtn.classList.remove('active');
 
-      loginForm.style.display = 'none';
-      registerForm.style.display = 'none';
-      otpForm.style.display = 'none';
+      if (loginForm) loginForm.style.display = 'none';
+      if (registerForm) registerForm.style.display = 'none';
 
       if (tab === 'login') {
-        loginForm.style.display = 'block';
-        tabLoginBtn.classList.add('active');
+        if (loginForm) loginForm.style.display = 'block';
+        if (tabLoginBtn) tabLoginBtn.classList.add('active');
       } else if (tab === 'register') {
-        registerForm.style.display = 'block';
-        tabRegisterBtn.classList.add('active');
-      } else if (tab === 'otp') {
-        otpForm.style.display = 'block';
-        tabOtpBtn.style.display = 'inline-block';
-        tabOtpBtn.classList.add('active');
+        if (registerForm) registerForm.style.display = 'block';
+        if (tabRegisterBtn) tabRegisterBtn.classList.add('active');
       }
     }
 
@@ -1680,15 +1656,25 @@
 
     async function handleLogin(e) {
       e.preventDefault();
-      const email = document.getElementById('loginEmail').value;
-      const password = document.getElementById('loginPassword').value;
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+
+      if (!username || !password) {
+        showFeedback('Please fill in both Username and Password.');
+        return;
+      }
+
+      if (!username.includes('@')) {
+        showFeedback("Username must contain '@'");
+        return;
+      }
 
       try {
         showFeedback('Authenticating credentials...', true);
         const res = await fetch('/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({ username, password })
         });
         const data = await res.json();
 
@@ -1701,11 +1687,7 @@
             window.location.href = '/dashboard';
           }, 1000);
         } else {
-          showFeedback(data.error || 'Login failed. Please check credentials.');
-          if (data.error && data.error.includes('verify your email')) {
-            document.getElementById('otpEmail').value = email;
-            setTimeout(() => switchAuthTab('otp'), 1200);
-          }
+          showFeedback(data.error || 'Invalid username or password.');
         }
       } catch (err) {
         showFeedback('Server error connecting to authentication endpoint.');
@@ -1714,52 +1696,39 @@
 
     async function handleRegister(e) {
       e.preventDefault();
-      const email = document.getElementById('regEmail').value;
-      const password = document.getElementById('regPassword').value;
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('regPassword').value.trim();
+
+      if (!username || !password) {
+        showFeedback('Please fill in both Username and Password.');
+        return;
+      }
+
+      if (!username.includes('@')) {
+        showFeedback("Username must contain '@'");
+        return;
+      }
 
       try {
-        showFeedback('Creating account & sending OTP...', true);
+        showFeedback('Creating account...', true);
         const res = await fetch('/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({ username, password })
         });
         const data = await res.json();
 
         if (res.ok) {
-          showFeedback(data.message || 'OTP sent! Please check your email.', true);
-          document.getElementById('otpEmail').value = email;
-          setTimeout(() => switchAuthTab('otp'), 1500);
+          showFeedback('User registered successfully! Redirecting to dashboard...', true);
+          if (data.access_token) {
+            localStorage.setItem('access_token', data.access_token);
+          }
+          setTimeout(() => { window.location.href = '/dashboard'; }, 1000);
         } else {
           showFeedback(data.error || 'Registration failed.');
         }
       } catch (err) {
         showFeedback('Server error connecting to registration endpoint.');
-      }
-    }
-
-    async function handleVerifyOtp(e) {
-      e.preventDefault();
-      const email = document.getElementById('otpEmail').value;
-      const otp = document.getElementById('otpCode').value;
-
-      try {
-        showFeedback('Verifying passcode...', true);
-        const res = await fetch('/verify-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, otp })
-        });
-        const data = await res.json();
-
-        if (res.ok) {
-          showFeedback('Email verified! You can now sign in.', true);
-          setTimeout(() => switchAuthTab('login'), 1500);
-        } else {
-          showFeedback(data.error || 'OTP verification failed.');
-        }
-      } catch (err) {
-        showFeedback('Server error connecting to verification endpoint.');
       }
     }
   </script>

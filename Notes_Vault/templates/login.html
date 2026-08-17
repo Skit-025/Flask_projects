@@ -305,10 +305,10 @@
 
     <form id="loginForm" onsubmit="handleLogin(event)">
       <div class="form-group">
-        <label class="form-label" for="loginEmail">Email Address</label>
+        <label class="form-label" for="loginUsername">Username</label>
         <div class="input-wrapper">
-          <input type="email" id="loginEmail" class="form-input" required placeholder="name@example.com">
-          <i class="fa-solid fa-envelope input-icon"></i>
+          <input type="text" id="loginUsername" class="form-input" required placeholder="user@domain">
+          <i class="fa-solid fa-user input-icon"></i>
         </div>
       </div>
 
@@ -369,17 +369,27 @@
 
     /* Feedback Helpers */
     const fb = document.getElementById('authFeedback');
-    function showFeedback(msg, isSuccess = false, actionHtml = '') {
-      fb.innerHTML = msg + (actionHtml ? '<br>' + actionHtml : '');
+    function showFeedback(msg, isSuccess = false) {
+      fb.textContent = msg;
       fb.className = 'auth-feedback ' + (isSuccess ? 'success' : 'error');
     }
 
     /* Login Form Handler */
     async function handleLogin(e) {
       e.preventDefault();
-      const email = document.getElementById('loginEmail').value.trim();
+      const username = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value.trim();
       const btn = document.getElementById('submitBtn');
+
+      if (!username || !password) {
+        showFeedback('Please fill in both Username and Password.');
+        return;
+      }
+
+      if (!username.includes('@')) {
+        showFeedback("Username must contain '@'");
+        return;
+      }
 
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating...';
@@ -388,7 +398,7 @@
         const res = await fetch('/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({ username, password })
         });
         const data = await res.json();
 
@@ -403,12 +413,7 @@
         } else {
           btn.disabled = false;
           btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Vault';
-
-          let actionHtml = '';
-          if (data.error && data.error.includes('verify your email')) {
-            actionHtml = `<a href="/verify-otp?email=${encodeURIComponent(email)}" class="action-btn-link"><i class="fa-solid fa-shield-halved"></i> Verify OTP Now</a>`;
-          }
-          showFeedback(data.error || 'Invalid credentials.', false, actionHtml);
+          showFeedback(data.error || 'Invalid username or password.', false);
         }
       } catch (err) {
         btn.disabled = false;
