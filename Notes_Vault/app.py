@@ -37,6 +37,8 @@ with app.app_context():
         print("Database tables verified/created successfully.")
     except Exception as e:
         print(f"Database connection error: {e}")
+    finally:
+        db.engine.dispose()
 
 @app.after_request
 def add_cache_control_headers(response):

@@ -1,5 +1,6 @@
 from flask_jwt_extended import create_access_token
-from flask import Blueprint, request, jsonify, render_template
+from flask import Blueprint, request, jsonify, render_template, current_app
+from sqlalchemy.exc import OperationalError
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from extensions import db
@@ -65,9 +66,17 @@ def register():
             }
         }), 201
 
-    except Exception as e:
+    except OperationalError:
         db.session.rollback()
-        print(e)
+        current_app.logger.exception("Database error during registration")
+
+        return jsonify({
+            "error": "Database temporarily unavailable. Please try again."
+        }), 503
+
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("Unexpected error during registration")
 
         return jsonify({
             "error": "Internal Server Error"
@@ -124,9 +133,17 @@ def login():
             }
         }), 200
 
-    except Exception as e:
+    except OperationalError:
         db.session.rollback()
-        print(e)
+        current_app.logger.exception("Database error during login")
+
+        return jsonify({
+            "error": "Database temporarily unavailable. Please try again."
+        }), 503
+
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("Unexpected error during login")
 
         return jsonify({
             "error": "Internal Server Error"
